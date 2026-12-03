@@ -14,6 +14,8 @@ to the internet.
 Inspired by [SimpleMarkdownViewer](https://github.com/KrunchMuffin/SimpleMarkdownViewer) (MIT).
 HMarkdown is a separate implementation built with Tauri 2.
 
+New here? Read the **[Quick Start Guide](docs/QUICKSTART.md)**, and open it in HMarkdown as your first test.
+
 ## Features
 
 - GitHub-style rendering, light and dark (follows the Windows setting; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> to switch)

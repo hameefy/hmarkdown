@@ -1,0 +1,168 @@
+---
+title: HMarkdown quick start
+version: 0.1.0
+time needed: about 15 minutes
+---
+
+# HMarkdown — Quick Start Guide
+
+HMarkdown is a simple viewer for Markdown (`.md`) files. It shows them the way GitHub does,
+with **mathematics**, **diagrams** and **highlighted code**, and it works completely offline.
+
+> [!TIP]
+> Open **this file** in HMarkdown as your first test. If the equations, the diagram and the
+> pictures below look right, the main features are working.
+
+## 1. What is in the download
+
+The `HMarkdown-windows.zip` file from GitHub contains two files:
+
+| File | What it is | When to use it |
+|--|--|--|
+| `HMarkdown_0.1.0_x64-setup.exe` | Installer | Normal use (recommended) |
+| `HMarkdown_0.1.0_x64_portable.zip` | Just `HMarkdown.exe`, no installation | USB stick or quick try |
+
+## 2. Install (2 minutes)
+
+1. Right-click `HMarkdown-windows.zip` → **Extract All…** (do not run the installer from inside the zip).
+2. Double-click `HMarkdown_0.1.0_x64-setup.exe`.
+3. Windows may say **"Windows protected your PC"**. This appears because the installer is not
+   code-signed yet. Click **More info → Run anyway**.
+4. Click through the installer. No administrator password is needed; HMarkdown is installed
+   for your Windows account only, and appears in the **Start menu**.
+
+## 3. Open a file
+
+There are four ways:
+
+- **Double-click** a `.md` file (after step 4 below).
+- **Right-click** a file → **Open with** → **HMarkdown**.
+- In HMarkdown, press <kbd>Ctrl</kbd>+<kbd>O</kbd> (or the folder button) and choose one or more files.
+- **Drag** files from Explorer onto the HMarkdown window.
+
+Each file opens in its own **tab**. Opening another file while HMarkdown is running adds a tab
+to the same window.
+
+## 4. Make HMarkdown the default for `.md` files
+
+Windows asks you to confirm this yourself, once:
+
+1. Right-click any `.md` file → **Open with** → **Choose another app**.
+2. Select **HMarkdown** and click **Always**.
+
+From then on, double-clicking a Markdown file opens it in HMarkdown.
+
+## 5. A five-minute tour
+
+| Try this | How |
+|--|--|
+| Find a word | <kbd>Ctrl</kbd>+<kbd>F</kbd>, type, then <kbd>Enter</kbd> / <kbd>Shift</kbd>+<kbd>Enter</kbd> for next / previous, <kbd>Esc</kbd> to close |
+| Light / dark theme | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> (cycles: follow Windows → light → dark) |
+| Bigger / smaller text | <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>Ctrl</kbd>+<kbd>-</kbd>, reset with <kbd>Ctrl</kbd>+<kbd>0</kbd> (or <kbd>Ctrl</kbd>+mouse wheel) |
+| Zoom into a diagram | Click the diagram or its **Expand** button; scroll to zoom, drag to move, <kbd>Esc</kbd> to close |
+| Copy code | Hover over a code block and click **Copy** |
+| Copy an equation as LaTeX | Select the equation and press <kbd>Ctrl</kbd>+<kbd>C</kbd>, then paste into a `.tex` file |
+| Print | <kbd>Ctrl</kbd>+<kbd>P</kbd> |
+| Save as PDF | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> (or the PDF button) |
+| Switch / close tabs | <kbd>Ctrl</kbd>+<kbd>Tab</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd> |
+| See every feature | <kbd>F1</kbd> opens the built-in sample document |
+
+## 6. Mathematics
+
+Write LaTeX between dollar signs. Inline: `$f(x)=\tfrac12 x^\top A x - b^\top x$` gives
+$f(x)=\tfrac12 x^\top A x - b^\top x$. On its own line, between `$$`, it is displayed:
+
+$$
+x_{k+1} = x_k + \alpha_k d_k, \qquad d_k = -\nabla f(x_k) + \beta_k d_{k-1} \tag{1}
+$$
+
+`\( … \)` and `\[ … \]` also work, as do ```` ```math ```` blocks.
+
+### Your own macros
+
+Click the **Σ** button in the toolbar. It opens your macros file in Notepad. Add one definition per
+line, for example:
+
+```tex
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+```
+
+Save the file and press <kbd>F5</kbd> in HMarkdown. Then $\norm{x}_2$ and $x \in \R^n$ work in
+every document. A few macros (`\R`, `\norm`, `\abs`, `\argmin`, `\T`) are already included.
+
+## 7. Diagrams
+
+Write a `mermaid` code block:
+
+````markdown
+```mermaid
+flowchart LR
+  A[Open file] --> B{Looks right?}
+  B -- yes --> C[Done]
+  B -- no --> D[Report the problem]
+```
+````
+
+which shows as:
+
+```mermaid
+flowchart LR
+  A[Open file] --> B{Looks right?}
+  B -- yes --> C[Done]
+  B -- no --> D[Report the problem]
+```
+
+Files ending in `.mmd` open directly as a diagram.
+
+## 8. Offline and pictures
+
+- Pictures stored **next to your file** show normally. Here is one from this folder:
+
+  ![HMarkdown showing mathematics](screenshot-math.png)
+
+- Pictures from the **internet** are blocked so HMarkdown never goes online by itself. A yellow bar
+  offers **Load remote images** for that one document. This one should be blocked:
+
+  ![A remote picture](https://example.com/remote-picture.png)
+
+## 9. Checklist: test the app
+
+Work through this list before publishing version 0.1.0. Note anything that does not behave as described.
+
+- [ ] The installer runs (after **More info → Run anyway**) and HMarkdown is in the Start menu
+- [ ] This guide opens; the equations, the diagram and the screenshot picture appear
+- [ ] Equation (1) shows its number on the right
+- [ ] The remote picture in section 8 is blocked, with a yellow bar offering **Load remote images**
+- [ ] <kbd>Ctrl</kbd>+<kbd>F</kbd> finds the word `diagram` and counts the matches
+- [ ] Clicking the diagram (or **Expand**) opens it full screen; zoom and drag work
+- [ ] <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> switches to dark and back
+- [ ] **Auto-reload:** open this file in Notepad as well, change a sentence, save; HMarkdown updates by itself
+- [ ] **Second file:** double-click another `.md` file while HMarkdown is open; it opens as a new tab
+- [ ] **Print:** <kbd>Ctrl</kbd>+<kbd>P</kbd> shows a light, A4 preview with the file name and page numbers at the bottom
+- [ ] **Save as PDF:** <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, choose a name, then open the PDF (this is the feature tested least so far)
+- [ ] **Macros:** add a `\newcommand` with the Σ button, save, press <kbd>F5</kbd>, use it in a file
+- [ ] A link to another `.md` file opens it in a new tab; a web link opens your browser
+
+## 10. If something goes wrong
+
+| Problem | What to do |
+|--|--|
+| "Windows protected your PC" | Normal for an unsigned installer: **More info → Run anyway** |
+| The window stays blank | HMarkdown needs Microsoft Edge WebView2 (built into Windows 11). On Windows 10, run the installer again while online; it installs WebView2 automatically |
+| Double-clicking `.md` opens another program | Repeat step 4 (**Open with → Choose another app → HMarkdown → Always**) |
+| An equation shows red text | That is a LaTeX error in the file; hover over it to see the message |
+| "Math macros file: line …" message | A line in your macros file has a mistake; fix it, save, press <kbd>F5</kbd> |
+| Save as PDF reports an error | Please note the exact message. Meanwhile use <kbd>Ctrl</kbd>+<kbd>P</kbd> and choose **Save as PDF** as the printer |
+
+**Uninstall:** Windows **Settings → Apps → Installed apps → HMarkdown → Uninstall**.
+Your macros file stays in `%APPDATA%\com.hameefy.hmarkdown\`; delete that folder too if you want
+everything gone.
+
+## 11. Reporting a problem
+
+Write down:
+
+1. What you did (for example, "pressed Ctrl+Shift+E on QUICKSTART.md"),
+2. What you expected,
+3. What happened instead, with a screenshot (<kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>) and any error text.
