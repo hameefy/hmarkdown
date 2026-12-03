@@ -141,8 +141,8 @@ Work through this list before publishing version 0.1.0. Note anything that does 
 - [ ] **Second file:** double-click another `.md` file while HMarkdown is open; it opens as a new tab
 - [ ] **Print:** <kbd>Ctrl</kbd>+<kbd>P</kbd> shows a light, A4 preview with the file name and page numbers at the bottom
 - [ ] **Save as PDF:** <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, choose a name, then open the PDF (this is the feature tested least so far)
-- [ ] **Macros:** add a `\newcommand` with the Σ button, save, press <kbd>F5</kbd>, use it in a file
-- [ ] A link to another `.md` file opens it in a new tab; a web link opens your browser
+- [ ] **Macros:** in `docs/examples/links-and-macros.md`, add the `\argmid` macro it describes with the Σ button, save, press <kbd>F5</kbd>; the red formula becomes correct
+- [ ] **Links:** open `docs/examples/links-and-macros.md`; the links to other files open new tabs, the section link scrolls, and the web link opens your browser
 
 ## 10. If something goes wrong
 

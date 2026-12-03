@@ -474,8 +474,9 @@ async function showSample(): Promise<void> {
 
 async function reloadAll(): Promise<void> {
   await loadUserMacros();
-  if (active) await reloadTab(active);
-  toast("Reloaded");
+  // Re-read every open file so new macros apply everywhere.
+  for (const t of tabs) await reloadTab(t);
+  toast(tabs.length > 1 ? `Reloaded ${tabs.length} files and math macros` : "Reloaded");
 }
 
 $("#btn-open").addEventListener("click", () => void openDialog());

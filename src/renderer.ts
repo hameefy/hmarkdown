@@ -5,7 +5,7 @@
 import markdownit from "markdown-it";
 import type { MarkdownIt, Token } from "markdown-it";
 import footnote from "markdown-it-footnote";
-import { katex as katexPlugin } from "@mdit/plugin-katex";
+import { tex } from "@mdit/plugin-tex";
 import { alert } from "@mdit/plugin-alert";
 import { tasklist } from "@mdit/plugin-tasklist";
 import katex from "katex";
@@ -147,7 +147,7 @@ function fenceRenderer(md: MarkdownIt): void {
 // KaTeX plugin's block rule.
 // ---------------------------------------------------------------------------
 
-function inlineDisplayMath(md: MarkdownIt, options: katex.KatexOptions): void {
+function inlineDisplayMath(md: MarkdownIt, renderMath: (tex: string, display: boolean) => string): void {
   md.inline.ruler.after("escape", "hmd_display_dollars", (state, silent) => {
     const { src, pos, posMax } = state;
     if (src.charCodeAt(pos) !== 0x24 || src.charCodeAt(pos + 1) !== 0x24) return false;
@@ -170,8 +170,7 @@ function inlineDisplayMath(md: MarkdownIt, options: katex.KatexOptions): void {
     state.pos = end + 2;
     return true;
   });
-  md.renderer.rules.hmd_display_math = (tokens, idx) =>
-    katex.renderToString(tokens[idx].content, { ...options, displayMode: true });
+  md.renderer.rules.hmd_display_math = (tokens, idx) => renderMath(tokens[idx].content, true);
 }
 
 // ---------------------------------------------------------------------------
@@ -188,20 +187,24 @@ function createMarkdown(): MarkdownIt {
   // Our fence renderer must be installed first: the KaTeX plugin wraps it to
   // handle ```math fences.
   fenceRenderer(md);
-  const katexOptions: katex.KatexOptions = {
-    throwOnError: false,
-    errorColor: "#d1242f",
-    strict: "ignore",
-    trust: false, // no \href, \includegraphics etc.
-    globalGroup: true,
-    macros: currentMacros, // same object for the whole session; reset per render
-  };
-  md.use(katexPlugin, {
-    ...katexOptions,
+  // Every formula of a document is rendered with that document's macro table
+  // (the user's macros plus any \newcommand made earlier in the same document).
+  const renderMath = (content: string, displayMode: boolean) =>
+    katex.renderToString(content, {
+      displayMode,
+      throwOnError: false,
+      errorColor: "#d1242f",
+      strict: "ignore",
+      trust: false, // no \href, \includegraphics etc.
+      globalGroup: true,
+      macros: documentMacros,
+    });
+  md.use(tex, {
     delimiters: "all", // $..$, $$..$$, \(..\), \[..\]
     mathFence: true, // ```math fences
+    render: renderMath,
   });
-  inlineDisplayMath(md, katexOptions);
+  inlineDisplayMath(md, renderMath);
   md.use(footnote);
   md.use(tasklist, { disabled: true });
   md.use(alert);
@@ -209,9 +212,9 @@ function createMarkdown(): MarkdownIt {
   return md;
 }
 
-// One object shared with KaTeX for the whole session. Its contents are reset to
-// the user's macros before each document, so definitions never leak between files.
-const currentMacros: Record<string, string> = {};
+// Macro table of the document being rendered: a fresh copy of the user's macros
+// for each document, so definitions never leak between files.
+let documentMacros: Record<string, string> = {};
 const md = createMarkdown();
 
 // ---------------------------------------------------------------------------
@@ -270,8 +273,7 @@ export interface RenderResult {
 export function renderMarkdown(source: string, fileName = ""): RenderResult {
   const warnings: string[] = [];
   if (macrosError) warnings.push(macrosError);
-  for (const k of Object.keys(currentMacros)) delete currentMacros[k];
-  Object.assign(currentMacros, baseMacros);
+  documentMacros = { ...baseMacros };
 
   let text = source.replace(/^﻿/, "");
   if (/\.(mmd|mermaid)$/i.test(fileName)) {
