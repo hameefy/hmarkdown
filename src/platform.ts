@@ -1,0 +1,137 @@
+// Everything that touches the operating system goes through this module.
+// Inside the Tauri app it calls the Rust back end; in a plain browser (used for
+// development and testing) it falls back to browser equivalents.
+
+import { invoke, convertFileSrc } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
+import { openUrl, openPath } from "@tauri-apps/plugin-opener";
+
+export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
+export interface LoadedFile {
+  path: string;
+  content: string;
+}
+
+export const MD_EXTENSIONS = ["md", "markdown", "mdown", "mkd", "mkdn", "mdwn", "txt", "mmd", "mermaid"];
+
+/** Files passed on the command line when the app started (file association). */
+export async function launchFiles(): Promise<string[]> {
+  if (!isTauri) return [];
+  return invoke<string[]>("launch_files");
+}
+
+export async function readFile(path: string): Promise<LoadedFile> {
+  if (!isTauri) throw new Error("Reading by path needs the desktop app.");
+  const content = await invoke<string>("read_text_file", { path });
+  return { path, content };
+}
+
+/** Ask the user for files to open. */
+export async function pickFiles(): Promise<LoadedFile[] | string[]> {
+  if (isTauri) {
+    const picked = await openDialog({
+      multiple: true,
+      filters: [
+        { name: "Markdown", extensions: MD_EXTENSIONS },
+        { name: "All files", extensions: ["*"] },
+      ],
+    });
+    if (!picked) return [];
+    return Array.isArray(picked) ? picked : [picked];
+  }
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.multiple = true;
+    input.accept = MD_EXTENSIONS.map((e) => "." + e).join(",");
+    input.onchange = async () => {
+      const out: LoadedFile[] = [];
+      for (const f of Array.from(input.files ?? [])) out.push({ path: f.name, content: await f.text() });
+      resolve(out);
+    };
+    input.click();
+  });
+}
+
+/** Start/stop watching a file for changes made by other programs. */
+export async function watchFile(path: string): Promise<void> {
+  if (isTauri) await invoke("watch_file", { path });
+}
+export async function unwatchFile(path: string): Promise<void> {
+  if (isTauri) await invoke("unwatch_file", { path });
+}
+
+export async function onFileChanged(cb: (path: string) => void): Promise<void> {
+  if (isTauri) await listen<string>("file-changed", (e) => cb(e.payload));
+}
+
+/** Files sent from a second launch (double-click while HMarkdown is open). */
+export async function onOpenFiles(cb: (paths: string[]) => void): Promise<void> {
+  if (isTauri) await listen<string[]>("open-files", (e) => cb(e.payload));
+}
+
+/** Files dropped onto the window. */
+export async function onDrop(cb: (files: (string | LoadedFile)[]) => void, setHover: (on: boolean) => void): Promise<void> {
+  if (isTauri) {
+    await getCurrentWebview().onDragDropEvent((e) => {
+      if (e.payload.type === "enter" || e.payload.type === "over") setHover(true);
+      else if (e.payload.type === "leave") setHover(false);
+      else if (e.payload.type === "drop") { setHover(false); cb(e.payload.paths); }
+    });
+    return;
+  }
+  window.addEventListener("dragover", (e) => { e.preventDefault(); setHover(true); });
+  window.addEventListener("dragleave", (e) => { if (!e.relatedTarget) setHover(false); });
+  window.addEventListener("drop", async (e) => {
+    e.preventDefault();
+    setHover(false);
+    const out: LoadedFile[] = [];
+    for (const f of Array.from(e.dataTransfer?.files ?? [])) out.push({ path: f.name, content: await f.text() });
+    cb(out);
+  });
+}
+
+/** URL the web view can load a local image from (asset protocol). */
+export function localFileUrl(path: string): string {
+  return isTauri ? convertFileSrc(path) : path;
+}
+
+export async function openExternal(url: string): Promise<void> {
+  if (isTauri) await openUrl(url);
+  else window.open(url, "_blank", "noopener");
+}
+
+export async function openWithSystem(path: string): Promise<void> {
+  if (isTauri) await openPath(path);
+}
+
+export async function setWindowTitle(title: string): Promise<void> {
+  document.title = title;
+  if (isTauri) await getCurrentWindow().setTitle(title);
+}
+
+/** The user's KaTeX macros file (created with examples on first use). */
+export async function loadMacros(fallback: string): Promise<{ content: string; path: string }> {
+  if (!isTauri) return { content: fallback, path: "" };
+  return invoke("load_macros", { defaultContent: fallback });
+}
+
+/** One-click PDF export through WebView2's PrintToPdf. */
+export async function exportPdf(suggestedName: string): Promise<string | null> {
+  if (!isTauri) { window.print(); return null; }
+  const target = await saveDialog({
+    defaultPath: suggestedName,
+    filters: [{ name: "PDF document", extensions: ["pdf"] }],
+  });
+  if (!target) return null;
+  await invoke("export_pdf", { path: target });
+  return target;
+}
+
+export function systemPrefersDark(): boolean {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}

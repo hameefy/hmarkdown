@@ -1,0 +1,238 @@
+/* HMarkdown window chrome. Document styling comes from github-markdown-css. */
+
+:root {
+  --hmd-zoom: 1;
+  --ui-bg: #f6f8fa;
+  --ui-fg: #1f2328;
+  --ui-muted: #59636e;
+  --ui-border: #d1d9e0;
+  --ui-hover: #eaeef2;
+  --ui-accent: #0969da;
+  --doc-bg: #ffffff;
+  --tab-active: #ffffff;
+  --banner-bg: #fff8c5;
+  --banner-border: #d4a72c66;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --ui-bg: #151b23;
+  --ui-fg: #f0f6fc;
+  --ui-muted: #9198a1;
+  --ui-border: #3d444d;
+  --ui-hover: #262c36;
+  --ui-accent: #4493f8;
+  --doc-bg: #0d1117;
+  --tab-active: #0d1117;
+  --banner-bg: #bb800926;
+  --banner-border: #bb800966;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--doc-bg);
+  color: var(--ui-fg);
+  font: 13px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+body { display: flex; flex-direction: column; overflow: hidden; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+/* ---------------- Toolbar and tabs ---------------- */
+#hmd-toolbar {
+  display: flex;
+  align-items: stretch;
+  background: var(--ui-bg);
+  border-bottom: 1px solid var(--ui-border);
+  min-height: 38px;
+  user-select: none;
+}
+#hmd-tabs {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.hmd-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 0 6px 0 14px;
+  border-right: 1px solid var(--ui-border);
+  cursor: default;
+  color: var(--ui-muted);
+  white-space: nowrap;
+}
+.hmd-tab:hover { background: var(--ui-hover); }
+.hmd-tab.active {
+  background: var(--tab-active);
+  color: var(--ui-fg);
+  box-shadow: inset 0 2px 0 var(--ui-accent);
+  margin-bottom: -1px;
+}
+.hmd-tab-name { overflow: hidden; text-overflow: ellipsis; }
+.hmd-tab-close {
+  border: 0; background: none; width: 22px; height: 22px; border-radius: 4px;
+  font-size: 16px; line-height: 1; color: var(--ui-muted); cursor: pointer;
+}
+.hmd-tab-close:hover { background: var(--ui-border); color: var(--ui-fg); }
+
+.hmd-actions { display: flex; align-items: center; gap: 2px; padding: 0 6px; }
+.hmd-actions button {
+  width: 32px; height: 30px; border: 0; border-radius: 6px; background: none;
+  display: grid; place-items: center; cursor: pointer; color: var(--ui-muted);
+}
+.hmd-actions button:hover { background: var(--ui-hover); color: var(--ui-fg); }
+.hmd-actions svg {
+  width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.hmd-actions svg .fill { fill: currentColor; stroke: none; }
+.hmd-actions svg text { font: 700 5.5px "Segoe UI", sans-serif; fill: currentColor; stroke: none; }
+#btn-theme[data-mode="light"] .fill { fill: none; }
+#btn-theme[data-mode="dark"] circle { fill: currentColor; }
+
+/* ---------------- Find bar ---------------- */
+#hmd-find {
+  position: absolute;
+  top: 44px;
+  right: 18px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px #0003;
+}
+#hmd-find input[type="search"] {
+  width: 230px; padding: 5px 8px; border: 1px solid var(--ui-border); border-radius: 5px;
+  background: var(--doc-bg); color: var(--ui-fg); font: inherit; outline: none;
+}
+#hmd-find input[type="search"]:focus { border-color: var(--ui-accent); }
+#hmd-find .hmd-find-count { min-width: 68px; color: var(--ui-muted); text-align: center; font-size: 12px; }
+#hmd-find label { display: flex; align-items: center; gap: 2px; color: var(--ui-muted); padding: 0 4px; }
+#hmd-find button {
+  width: 26px; height: 26px; border: 0; border-radius: 5px; background: none; cursor: pointer; font-size: 15px;
+}
+#hmd-find button:hover { background: var(--ui-hover); }
+::highlight(hmd-find) { background-color: #fff8c5; color: #1f2328; }
+::highlight(hmd-find-current) { background-color: #ff9b3d; color: #1f2328; }
+[data-theme="dark"] ::highlight(hmd-find) { background-color: #bb800966; color: inherit; }
+
+/* ---------------- Documents ---------------- */
+#hmd-docs { flex: 1; overflow: auto; position: relative; scroll-behavior: auto; }
+#hmd-docs .markdown-body {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 32px 48px 120px;
+  font-size: calc(16px * var(--hmd-zoom));
+  background: transparent;
+}
+.hmd-warnings, .hmd-remote-banner {
+  max-width: 940px; margin: 12px auto 0; padding: 8px 14px; border-radius: 6px;
+  background: var(--banner-bg); border: 1px solid var(--banner-border); font-size: 13px;
+  display: flex; align-items: center; gap: 12px; justify-content: space-between;
+}
+.hmd-remote-banner button, .hmd-welcome-actions button {
+  padding: 5px 12px; border-radius: 6px; border: 1px solid var(--ui-border);
+  background: var(--ui-bg); cursor: pointer;
+}
+.hmd-remote-banner button:hover, .hmd-welcome-actions button:hover { background: var(--ui-hover); }
+
+/* Code blocks */
+.markdown-body .hmd-code { position: relative; margin-bottom: 16px; }
+.markdown-body .hmd-code pre { margin-bottom: 0; }
+.hmd-code-lang {
+  position: absolute; top: 6px; right: 62px; font-size: 11px; color: var(--ui-muted);
+  text-transform: lowercase; pointer-events: none; opacity: 0.8;
+}
+.hmd-copy {
+  position: absolute; top: 4px; right: 6px; font-size: 11px; padding: 2px 8px;
+  border: 1px solid var(--ui-border); border-radius: 5px; background: var(--ui-bg);
+  color: var(--ui-muted); cursor: pointer; opacity: 0; transition: opacity 0.15s;
+}
+.hmd-code:hover .hmd-copy { opacity: 1; }
+
+/* Math */
+.markdown-body .katex { font-size: 1.12em; }
+.markdown-body .katex-display { overflow-x: auto; overflow-y: hidden; padding: 6px 0; margin: 0.8em 0; }
+.markdown-body .katex-error { white-space: pre-wrap; }
+
+/* Mermaid */
+.markdown-body .hmd-mermaid { position: relative; text-align: center; margin: 1em 0 16px; cursor: zoom-in; }
+.hmd-expand {
+  position: absolute; top: 4px; right: 6px; font-size: 11px; padding: 2px 8px;
+  border: 1px solid var(--ui-border); border-radius: 5px; background: var(--ui-bg);
+  color: var(--ui-muted); cursor: pointer; opacity: 0.55; transition: opacity 0.15s;
+}
+.hmd-mermaid:hover .hmd-expand { opacity: 1; }
+.markdown-body .hmd-mermaid svg { max-width: 100%; height: auto; }
+.markdown-body .hmd-mermaid-pending { text-align: left; opacity: 0.5; }
+.markdown-body .hmd-mermaid-error { cursor: default; text-align: left; }
+.hmd-mermaid-errmsg { color: #d1242f; font-size: 13px; margin-bottom: 6px; white-space: pre-wrap; }
+
+/* Front matter */
+.markdown-body table.hmd-frontmatter {
+  font-size: 0.85em; margin-bottom: 24px; color: var(--ui-muted); display: table; width: auto;
+}
+.markdown-body table.hmd-frontmatter th { text-align: left; white-space: nowrap; font-weight: 600; }
+.markdown-body table.hmd-frontmatter pre { margin: 0; padding: 4px 8px; font-size: 0.9em; }
+
+/* Images */
+.markdown-body img.hmd-img-blocked {
+  display: inline-block; min-width: 120px; min-height: 40px; border: 1px dashed var(--ui-border);
+  border-radius: 6px; background: var(--ui-bg);
+}
+
+/* ---------------- Welcome screen ---------------- */
+#hmd-welcome { max-width: 560px; margin: 8vh auto 40px; text-align: center; padding: 0 24px; }
+#hmd-welcome .hmd-logo { width: 168px; height: 168px; }
+#hmd-welcome h1 { font-size: 30px; margin: 10px 0 2px; font-weight: 600; letter-spacing: 0.3px; }
+#hmd-welcome p { color: var(--ui-muted); margin: 6px 0; font-size: 14px; }
+.hmd-welcome-actions { display: flex; gap: 10px; justify-content: center; margin: 22px 0 8px; }
+.hmd-welcome-actions button { padding: 8px 18px; font-size: 14px; }
+.hmd-welcome-actions button.primary { background: var(--ui-accent); border-color: var(--ui-accent); color: #fff; }
+.hmd-welcome-actions button.primary:hover { filter: brightness(1.08); background: var(--ui-accent); }
+.hmd-shortcuts { margin: 28px auto 0; border-collapse: collapse; color: var(--ui-muted); font-size: 12.5px; }
+.hmd-shortcuts td { padding: 4px 10px; text-align: left; }
+.hmd-shortcuts td:nth-child(odd) { text-align: right; }
+kbd {
+  font: 11px ui-monospace, "Cascadia Mono", Consolas, monospace; padding: 1px 5px;
+  border: 1px solid var(--ui-border); border-bottom-width: 2px; border-radius: 4px; background: var(--ui-bg);
+}
+
+/* ---------------- Overlays ---------------- */
+#hmd-drop {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--ui-accent) 14%, transparent); pointer-events: none;
+}
+#hmd-drop div {
+  padding: 18px 28px; border: 2px dashed var(--ui-accent); border-radius: 12px;
+  background: var(--doc-bg); font-size: 16px;
+}
+#hmd-toast {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 60;
+  padding: 8px 16px; border-radius: 8px; background: var(--ui-fg); color: var(--doc-bg);
+  box-shadow: 0 6px 20px #0004; max-width: 80vw;
+}
+
+.hmd-viewer { position: fixed; inset: 0; z-index: 40; background: var(--doc-bg); display: flex; flex-direction: column; }
+.hmd-viewer-bar {
+  display: flex; align-items: center; gap: 4px; padding: 6px 10px;
+  background: var(--ui-bg); border-bottom: 1px solid var(--ui-border);
+}
+.hmd-viewer-bar button {
+  min-width: 32px; height: 28px; border: 1px solid var(--ui-border); border-radius: 6px;
+  background: var(--doc-bg); cursor: pointer; font-size: 15px;
+}
+.hmd-viewer-bar button[data-act="close"] { margin-left: auto; }
+.hmd-viewer-hint { color: var(--ui-muted); margin-left: 10px; }
+.hmd-viewer-stage { flex: 1; overflow: hidden; position: relative; cursor: grab; }
+.hmd-viewer-stage:active { cursor: grabbing; }
+.hmd-viewer-content { position: absolute; left: 0; top: 0; transform-origin: 0 0; }

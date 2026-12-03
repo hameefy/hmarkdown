@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HMarkdown</title>
+    <link rel="icon" href="./logo.svg" />
+    <style id="hmd-css-markdown"></style>
+    <style id="hmd-css-code"></style>
+    <style id="hmd-page-style"></style>
+  </head>
+  <body>
+    <header id="hmd-toolbar">
+      <div id="hmd-tabs" role="tablist"></div>
+      <div class="hmd-actions">
+        <button id="btn-open" title="Open (Ctrl+O)" aria-label="Open">
+          <svg viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2h8.4A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>
+        </button>
+        <button id="btn-find" title="Find (Ctrl+F)" aria-label="Find">
+          <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></svg>
+        </button>
+        <button id="btn-print" title="Print (Ctrl+P)" aria-label="Print">
+          <svg viewBox="0 0 24 24"><path d="M7 9V3.5h10V9M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 14h10v6.5H7z"/></svg>
+        </button>
+        <button id="btn-pdf" title="Export to PDF (Ctrl+Shift+E)" aria-label="Export to PDF">
+          <svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><text x="12" y="17.5" text-anchor="middle">PDF</text></svg>
+        </button>
+        <button id="btn-macros" title="Edit math macros" aria-label="Edit math macros">
+          <svg viewBox="0 0 24 24"><path d="M17.5 5h-11l6 7-6 7h11"/></svg>
+        </button>
+        <button id="btn-theme" title="Theme (Ctrl+Shift+L)" aria-label="Theme">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path class="fill" d="M12 4a8 8 0 0 1 0 16z"/></svg>
+        </button>
+        <button id="btn-help" title="Sample document and shortcuts (F1)" aria-label="Help">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle class="fill" cx="12" cy="17" r=".6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="hmd-find" hidden>
+      <input type="search" placeholder="Find in document" aria-label="Find" spellcheck="false" />
+      <span class="hmd-find-count"></span>
+      <label title="Match case"><input type="checkbox" /> Aa</label>
+      <button data-act="prev" title="Previous (Shift+Enter)">&#8593;</button>
+      <button data-act="next" title="Next (Enter)">&#8595;</button>
+      <button data-act="close" title="Close (Esc)">&times;</button>
+    </div>
+
+    <main id="hmd-docs">
+      <section id="hmd-welcome">
+        <img src="./logo.svg" alt="" class="hmd-logo" />
+        <h1>HMarkdown</h1>
+        <p>A simple, offline Markdown viewer.</p>
+        <div class="hmd-welcome-actions">
+          <button id="welcome-open" class="primary">Open a file</button>
+          <button id="welcome-sample">Show the sample document</button>
+        </div>
+        <p class="hmd-hint">or drag a <code>.md</code> file onto this window</p>
+        <table class="hmd-shortcuts">
+          <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Open</td><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Find</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Print</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd></td><td>Export PDF</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>W</kbd></td><td>Close tab</td><td><kbd>Ctrl</kbd>+<kbd>Tab</kbd></td><td>Next tab</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>+</kbd>/<kbd>&minus;</kbd></td><td>Text size</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></td><td>Theme</td></tr>
+          <tr><td><kbd>F5</kbd></td><td>Reload</td><td><kbd>F1</kbd></td><td>Sample document</td></tr>
+        </table>
+      </section>
+    </main>
+
+    <div id="hmd-drop" hidden><div>Drop Markdown files to open them</div></div>
+    <div id="hmd-toast" role="status" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

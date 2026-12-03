@@ -1,0 +1,6 @@
+# Normalise line endings in the repository; Windows checkouts get CRLF where Git decides.
+* text=auto
+*.png binary
+*.ico binary
+*.icns binary
+*.svg text
