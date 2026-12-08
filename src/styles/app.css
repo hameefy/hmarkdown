@@ -53,6 +53,7 @@ button { font: inherit; color: inherit; }
   flex: 1;
   display: flex;
   overflow-x: auto;
+  overflow-y: hidden; /* the active tab overlaps the border by 1px: no vertical scrollbar */
   scrollbar-width: thin;
 }
 .hmd-tab {

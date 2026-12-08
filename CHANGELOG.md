@@ -6,6 +6,7 @@
   says what to do.
 - **Cleaner printing.** The print dialog no longer adds its own date and title at the top of the
   page; only the HMarkdown footer (file name and page numbers) is printed.
+- **Toolbar.** Removed a tiny stray scrollbar next to the buttons.
 - **User guide.** New notes on requirements and on sharing documents that contain pictures.
 
 To update, run the new installer over the old version. Your math macros are kept.
