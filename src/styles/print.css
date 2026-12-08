@@ -12,7 +12,7 @@
   html, body { height: auto; overflow: visible; background: #fff; }
   body { display: block; }
   #hmd-toolbar, #hmd-find, #hmd-welcome, #hmd-drop, #hmd-toast, .hmd-viewer,
-  .hmd-warnings, .hmd-remote-banner, .hmd-copy, .hmd-code-lang, .hmd-expand,
+  .hmd-warnings, .hmd-remote-banner, .hmd-missing-banner, .hmd-copy, .hmd-code-lang, .hmd-expand,
   .hmd-doc[hidden] { display: none !important; }
   #hmd-docs { overflow: visible; }
 

@@ -1,6 +1,6 @@
 [package]
 name = "hmarkdown"
-version = "0.1.0"
+version = "0.1.1"
 description = "HMarkdown - a simple, fully offline Markdown viewer for Windows"
 authors = ["Hassan Mohammad"]
 license = "MIT"

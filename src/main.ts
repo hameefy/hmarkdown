@@ -154,10 +154,11 @@ async function renderTab(tab: Tab): Promise<void> {
 
 function postProcess(tab: Tab): void {
   // Images: local paths resolved next to the file; remote images held back.
+  // Local images load at once (not lazily), so a missing one is reported straight away.
   let blocked = 0;
+  tab.wrap.querySelector<HTMLElement>(".hmd-missing-banner")!.hidden = true;
   for (const img of Array.from(tab.el.querySelectorAll("img"))) {
     const src = img.getAttribute("src") ?? "";
-    img.loading = "lazy";
     if (isRemoteUrl(src)) {
       if (!tab.remoteAllowed) {
         img.dataset.remoteSrc = src;
@@ -167,7 +168,11 @@ function postProcess(tab: Tab): void {
         blocked++;
       }
     } else if (src && !/^(data|blob|asset|https?):/i.test(src) && tab.dir) {
+      img.addEventListener("error", () => noteMissingImage(tab, img, src), { once: true });
       img.src = os.localFileUrl(resolveRelative(tab.dir, src));
+    } else if (!src && tab.dir) {
+      // The sanitiser removes full computer paths such as C:/Users/...
+      noteMissingImage(tab, img, img.alt || "a picture without a usable path");
     }
   }
   const banner = tab.wrap.querySelector<HTMLElement>(".hmd-remote-banner")!;
@@ -180,6 +185,22 @@ function postProcess(tab: Tab): void {
     const href = a.getAttribute("href")!;
     if (isRemoteUrl(href)) a.title = a.title || href;
   }
+}
+
+/** A picture that is absent, outside the document's folder, or damaged. */
+function noteMissingImage(tab: Tab, img: HTMLImageElement, src: string): void {
+  if (!img.isConnected) return; // the document was rendered again meanwhile
+  let name = src;
+  try { name = decodeURIComponent(src); } catch { /* keep the path as written */ }
+  img.dataset.missing = name;
+  const missing = tab.el.querySelectorAll<HTMLImageElement>("img[data-missing]");
+  const names = [...new Set(Array.from(missing, (i) => i.dataset.missing!))];
+  const banner = tab.wrap.querySelector<HTMLElement>(".hmd-missing-banner")!;
+  banner.querySelector(".hmd-missing-title")!.textContent =
+    `${names.length} picture${names.length === 1 ? "" : "s"} could not be shown:`;
+  banner.querySelector(".hmd-missing-list")!.textContent =
+    names.slice(0, 5).join(", ") + (names.length > 5 ? ` and ${names.length - 5} more` : "");
+  banner.hidden = false;
 }
 
 function loadRemoteImages(tab: Tab): void {
@@ -202,6 +223,10 @@ function createTab(path: string, content: string): Tab {
   wrap.hidden = true;
   wrap.innerHTML = `
     <div class="hmd-warnings" hidden></div>
+    <div class="hmd-missing-banner" role="status" hidden>
+      <span><strong class="hmd-missing-title"></strong> <span class="hmd-missing-list"></span><br>
+      A Markdown file does not contain its pictures. Put them beside this file, in the same folders, then press F5.</span>
+    </div>
     <div class="hmd-remote-banner" hidden>
       <span class="hmd-remote-count"></span>
       <button type="button" class="hmd-load-remote">Load remote images</button>
@@ -361,7 +386,12 @@ async function preparePrint(): Promise<() => void> {
   const closed = Array.from(tab.el.querySelectorAll("details:not([open])")) as HTMLDetailsElement[];
   closed.forEach((d) => (d.open = true));
   const label = tab.name.replace(/["\\]/g, "");
+  // The empty margin boxes stop the print dialog adding its own date and title header.
   $("#hmd-page-style").textContent = `@page {
+    @top-left { content: ""; }
+    @top-center { content: ""; }
+    @top-right { content: ""; }
+    @bottom-center { content: ""; }
     @bottom-left { content: "${label}"; }
     @bottom-right { content: counter(page) " / " counter(pages); }
   }`;

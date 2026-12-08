@@ -42,6 +42,18 @@ Content Security Policy blocks network access, and there is no update checker an
 telemetry. Remote images in a document (`https://…`) are blocked until you click
 **Load remote images** for that document. Scripts inside Markdown files never run.
 
+## What you need
+
+Windows 10 or 11 (64-bit) with the Microsoft Edge WebView2 runtime, which Windows 11 includes.
+The installer downloads it if it is missing; the portable zip does not. No other software is needed.
+
+## Sharing documents with pictures
+
+A Markdown file stores only the *path* to each picture. When you send a document, send its picture
+files too, in the same folders (a zip of the whole folder is easiest), or send a PDF instead
+(<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>). See the
+[Quick Start Guide](docs/QUICKSTART.md#8-pictures-sharing-and-offline-use).
+
 ## Installing
 
 1. Download `HMarkdown_x.y.z_x64-setup.exe` from the

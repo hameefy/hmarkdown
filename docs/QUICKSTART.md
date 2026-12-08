@@ -1,6 +1,6 @@
 ---
 title: HMarkdown quick start
-version: 0.1.0
+version: 0.1.1
 time needed: about 15 minutes
 ---
 
@@ -13,19 +13,25 @@ with **mathematics**, **diagrams** and **highlighted code**, and it works comple
 > Open **this file** in HMarkdown as your first test. If the equations, the diagram and the
 > pictures below look right, the main features are working.
 
-## 1. What is in the download
+## 1. What you need, and what to download
 
-The `HMarkdown-windows.zip` file from GitHub contains two files:
+- A computer with **Windows 10 or 11 (64-bit)**.
+- **Microsoft Edge WebView2**, which is built into Windows 11 and already present on most
+  Windows 10 computers. The installer downloads it if it is missing (internet needed that once).
+  The portable zip does not.
+- Nothing else: no LaTeX, Python or other software, and no internet connection to use it.
+
+Download from the [Releases page](https://github.com/hameefy/hmarkdown/releases):
 
 | File | What it is | When to use it |
 |--|--|--|
-| `HMarkdown_0.1.0_x64-setup.exe` | Installer | Normal use (recommended) |
-| `HMarkdown_0.1.0_x64_portable.zip` | Just `HMarkdown.exe`, no installation | USB stick or quick try |
+| `HMarkdown_0.1.1_x64-setup.exe` | Installer | Normal use (recommended) |
+| `HMarkdown_0.1.1_x64_portable.zip` | Just `HMarkdown.exe`, no installation | USB stick or quick try |
 
 ## 2. Install (2 minutes)
 
-1. Right-click `HMarkdown-windows.zip` → **Extract All…** (do not run the installer from inside the zip).
-2. Double-click `HMarkdown_0.1.0_x64-setup.exe`.
+1. Download `HMarkdown_0.1.1_x64-setup.exe`.
+2. Double-click it. If you already have an older version, this updates it; your math macros are kept.
 3. Windows may say **"Windows protected your PC"**. This appears because the installer is not
    code-signed yet. Click **More info → Run anyway**.
 4. Click through the installer. No administrator password is needed; HMarkdown is installed
@@ -115,20 +121,49 @@ flowchart LR
 
 Files ending in `.mmd` open directly as a diagram.
 
-## 8. Offline and pictures
+## 8. Pictures, sharing and offline use
 
-- Pictures stored **next to your file** show normally. Here is one from this folder:
+**A Markdown file does not contain its pictures.** It only stores the path to each one, for
+example `![Results](figures/results.png)`. HMarkdown looks for that file starting from the folder
+that holds your `.md` file.
 
-  ![HMarkdown showing mathematics](screenshot-math.png)
+Pictures stored there show normally. Here is one from this folder:
 
-- Pictures from the **internet** are blocked so HMarkdown never goes online by itself. A yellow bar
-  offers **Load remote images** for that one document. This one should be blocked:
+![HMarkdown showing mathematics](screenshot-math.png)
 
-  ![A remote picture](https://example.com/remote-picture.png)
+### Sending a document that has pictures
+
+Send the pictures **with** the document, in the same folders:
+
+```text
+my-report/
+├── report.md
+└── figures/
+    └── results.png
+```
+
+1. Right-click the folder → **Compress to ZIP file**, and send the zip.
+2. The person who receives it right-clicks the zip → **Extract All…**, then opens the `.md` file
+   from the extracted folder. Opening it from inside the zip usually leaves the pictures missing.
+
+- Keep pictures in the same folder as the document, or in folders inside it. Paths such as
+  `../figures/` or `C:\Users\...` are not reliable.
+- If a picture cannot be shown, a yellow bar names it. Add the file, then press <kbd>F5</kbd>.
+- If the reader only needs to **read** the document, send a PDF instead
+  (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>): the pictures are inside it.
+- Math macros that you added yourself stay on your computer. If a document uses them, send the
+  definitions too.
+
+### Pictures from the internet
+
+They are blocked so HMarkdown never goes online by itself. A yellow bar offers
+**Load remote images** for that one document. This one should be blocked:
+
+![A remote picture](https://example.com/remote-picture.png)
 
 ## 9. Checklist: test the app
 
-Work through this list before publishing version 0.1.0. Note anything that does not behave as described.
+Work through this list after installing. Note anything that does not behave as described.
 
 - [ ] The installer runs (after **More info → Run anyway**) and HMarkdown is in the Start menu
 - [ ] This guide opens; the equations, the diagram and the screenshot picture appear
@@ -139,8 +174,9 @@ Work through this list before publishing version 0.1.0. Note anything that does 
 - [ ] <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> switches to dark and back
 - [ ] **Auto-reload:** open this file in Notepad as well, change a sentence, save; HMarkdown updates by itself
 - [ ] **Second file:** double-click another `.md` file while HMarkdown is open; it opens as a new tab
-- [ ] **Print:** <kbd>Ctrl</kbd>+<kbd>P</kbd> shows a light, A4 preview with the file name and page numbers at the bottom
-- [ ] **Save as PDF:** <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, choose a name, then open the PDF (this is the feature tested least so far)
+- [ ] **Print:** <kbd>Ctrl</kbd>+<kbd>P</kbd> shows a light, A4 preview with the file name and page numbers at the bottom, and no date or title at the top
+- [ ] **Missing picture:** open `docs/examples/missing-picture.md`; a yellow bar names the picture that cannot be shown
+- [ ] **Save as PDF:** <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, choose a name, then open the PDF
 - [ ] **Macros:** in `docs/examples/links-and-macros.md`, add the `\argmid` macro it describes with the Σ button, save, press <kbd>F5</kbd>; the red formula becomes correct
 - [ ] **Links:** open `docs/examples/links-and-macros.md`; the links to other files open new tabs, the section link scrolls, and the web link opens your browser
 
@@ -151,6 +187,7 @@ Work through this list before publishing version 0.1.0. Note anything that does 
 | "Windows protected your PC" | Normal for an unsigned installer: **More info → Run anyway** |
 | The window stays blank | HMarkdown needs Microsoft Edge WebView2 (built into Windows 11). On Windows 10, run the installer again while online; it installs WebView2 automatically |
 | Double-clicking `.md` opens another program | Repeat step 4 (**Open with → Choose another app → HMarkdown → Always**) |
+| A picture is missing, or a bar says it could not be shown | The picture file did not come with the document, or is in a different folder. See section 8 |
 | An equation shows red text | That is a LaTeX error in the file; hover over it to see the message |
 | "Math macros file: line …" message | A line in your macros file has a mistake; fix it, save, press <kbd>F5</kbd> |
 | Save as PDF reports an error | Please note the exact message. Meanwhile use <kbd>Ctrl</kbd>+<kbd>P</kbd> and choose **Save as PDF** as the printer |

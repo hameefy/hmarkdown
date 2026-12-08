@@ -134,11 +134,12 @@ button { font: inherit; color: inherit; }
   font-size: calc(16px * var(--hmd-zoom));
   background: transparent;
 }
-.hmd-warnings, .hmd-remote-banner {
+.hmd-warnings, .hmd-remote-banner, .hmd-missing-banner {
   max-width: 940px; margin: 12px auto 0; padding: 8px 14px; border-radius: 6px;
   background: var(--banner-bg); border: 1px solid var(--banner-border); font-size: 13px;
   display: flex; align-items: center; gap: 12px; justify-content: space-between;
 }
+.hmd-missing-banner { overflow-wrap: anywhere; justify-content: flex-start; }
 .hmd-remote-banner button, .hmd-welcome-actions button {
   padding: 5px 12px; border-radius: 6px; border: 1px solid var(--ui-border);
   background: var(--ui-bg); cursor: pointer;
