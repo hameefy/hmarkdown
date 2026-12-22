@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "HMarkdown",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "identifier": "com.hameefy.hmarkdown",
   "build": {
     "frontendDist": "../dist",
@@ -37,8 +37,8 @@
     "active": true,
     "targets": ["nsis"],
     "category": "Productivity",
-    "shortDescription": "Simple, offline Markdown viewer",
-    "longDescription": "HMarkdown shows Markdown files with GitHub styling, KaTeX mathematics, Mermaid diagrams and highlighted code, entirely offline.",
+    "shortDescription": "Simple, offline Markdown viewer and editor",
+    "longDescription": "HMarkdown shows and edits Markdown files with GitHub styling, KaTeX mathematics, Mermaid diagrams and highlighted code, entirely offline.",
     "copyright": "© 2026 Hassan Mohammad. MIT licence.",
     "publisher": "Hassan Mohammad",
     "icon": [
@@ -53,14 +53,14 @@
         "ext": ["md", "markdown", "mdown", "mkd"],
         "name": "HMarkdown.Document",
         "description": "Markdown document",
-        "role": "Viewer",
+        "role": "Editor",
         "mimeType": "text/markdown"
       },
       {
         "ext": ["mmd"],
         "name": "HMarkdown.Mermaid",
         "description": "Mermaid diagram",
-        "role": "Viewer"
+        "role": "Editor"
       }
     ],
     "windows": {

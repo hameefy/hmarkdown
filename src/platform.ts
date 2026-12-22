@@ -11,9 +11,26 @@ import { openUrl, openPath } from "@tauri-apps/plugin-opener";
 
 export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
-export interface LoadedFile {
+export type Encoding = "utf-8" | "utf-8-bom" | "utf-16le" | "utf-16be";
+export type Eol = "lf" | "crlf" | "cr";
+
+export interface FileData {
+  content: string; // "\n" line endings
+  encoding: Encoding;
+  eol: Eol;
+  lossy: boolean; // some bytes could not be decoded
+}
+
+export interface LoadedFile extends FileData {
   path: string;
-  content: string;
+}
+
+export const defaultEol: Eol = navigator.userAgent.includes("Windows") ? "crlf" : "lf";
+
+/** Text that did not come from the back end (browser mode, sample, new document). */
+export function textData(content: string): FileData {
+  const eol: Eol = content.includes("\r\n") ? "crlf" : content.includes("\n") ? "lf" : defaultEol;
+  return { content: content.replace(/\r\n?/g, "\n"), encoding: "utf-8", eol, lossy: false };
 }
 
 export const MD_EXTENSIONS = ["md", "markdown", "mdown", "mkd", "mkdn", "mdwn", "txt", "mmd", "mermaid"];
@@ -26,8 +43,51 @@ export async function launchFiles(): Promise<string[]> {
 
 export async function readFile(path: string): Promise<LoadedFile> {
   if (!isTauri) throw new Error("Reading by path needs the desktop app.");
-  const content = await invoke<string>("read_text_file", { path });
-  return { path, content };
+  const data = await invoke<FileData>("read_text_file", { path });
+  return { path, ...data };
+}
+
+/**
+ * Save a document. With `expected`, nothing is written if the file on disk no
+ * longer holds that text ("conflict"). In a browser the file is downloaded.
+ */
+export async function saveFile(
+  path: string,
+  content: string,
+  encoding: Encoding,
+  eol: Eol,
+  expected: string | null,
+): Promise<"saved" | "conflict"> {
+  if (isTauri) return invoke("save_text_file", { path, content, encoding, eol, expected });
+  const text = eol === "crlf" ? content.replace(/\n/g, "\r\n") : content;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
+  a.download = path.split(/[\\/]/).pop() || "document.md";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return "saved";
+}
+
+/** Ask where to save; null when the writer cancels. */
+export async function pickSavePath(defaultPath: string): Promise<string | null> {
+  if (!isTauri) return defaultPath;
+  const mermaid = /\.(mmd|mermaid)$/i.test(defaultPath);
+  return saveDialog({
+    defaultPath,
+    filters: [
+      mermaid ? { name: "Mermaid diagram", extensions: ["mmd", "mermaid"] } : { name: "Markdown", extensions: ["md", "markdown"] },
+      { name: "Text", extensions: ["txt"] },
+    ],
+  });
+}
+
+/** Called when the window is about to close; returning false keeps it open. */
+export async function onCloseRequested(mayClose: () => Promise<boolean>): Promise<void> {
+  if (isTauri) {
+    await getCurrentWindow().onCloseRequested(async (event) => {
+      if (!(await mayClose())) event.preventDefault();
+    });
+  }
 }
 
 /** Ask the user for files to open. */
@@ -50,7 +110,7 @@ export async function pickFiles(): Promise<LoadedFile[] | string[]> {
     input.accept = MD_EXTENSIONS.map((e) => "." + e).join(",");
     input.onchange = async () => {
       const out: LoadedFile[] = [];
-      for (const f of Array.from(input.files ?? [])) out.push({ path: f.name, content: await f.text() });
+      for (const f of Array.from(input.files ?? [])) out.push({ path: f.name, ...textData(await f.text()) });
       resolve(out);
     };
     input.click();
@@ -90,7 +150,7 @@ export async function onDrop(cb: (files: (string | LoadedFile)[]) => void, setHo
     e.preventDefault();
     setHover(false);
     const out: LoadedFile[] = [];
-    for (const f of Array.from(e.dataTransfer?.files ?? [])) out.push({ path: f.name, content: await f.text() });
+    for (const f of Array.from(e.dataTransfer?.files ?? [])) out.push({ path: f.name, ...textData(await f.text()) });
     cb(out);
   });
 }

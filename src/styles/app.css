@@ -12,6 +12,13 @@
   --tab-active: #ffffff;
   --banner-bg: #fff8c5;
   --banner-border: #d4a72c66;
+  --hmd-split: 50%;
+  --ed-heading: #0550ae;
+  --ed-link: #0969da;
+  --ed-code: #953800;
+  --ed-math: #8250df;
+  --ed-selection: #0969da2e;
+  --ed-line: #818b981a;
   color-scheme: light;
 }
 [data-theme="dark"] {
@@ -25,6 +32,12 @@
   --tab-active: #0d1117;
   --banner-bg: #bb800926;
   --banner-border: #bb800966;
+  --ed-heading: #79c0ff;
+  --ed-link: #4493f8;
+  --ed-code: #ffa657;
+  --ed-math: #d2a8ff;
+  --ed-selection: #4493f855;
+  --ed-line: #6e768126;
   color-scheme: dark;
 }
 
@@ -126,8 +139,80 @@ button { font: inherit; color: inherit; }
 ::highlight(hmd-find-current) { background-color: #ff9b3d; color: #1f2328; }
 [data-theme="dark"] ::highlight(hmd-find) { background-color: #bb800966; color: inherit; }
 
+.hmd-actions button[aria-pressed="true"] { background: var(--ui-hover); color: var(--ui-accent); }
+.hmd-actions button:disabled { opacity: 0.35; cursor: default; background: none; }
+.hmd-tab-dirty { display: none; font-size: 10px; color: var(--ui-accent); }
+.hmd-tab.dirty .hmd-tab-dirty { display: inline; }
+
+/* ---------------- Notices above the panes ---------------- */
+.hmd-notice {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 7px 14px;
+  background: var(--banner-bg); border-bottom: 1px solid var(--banner-border);
+}
+.hmd-notice span { flex: 1; min-width: 240px; }
+.hmd-notice button {
+  padding: 4px 10px; border-radius: 6px; border: 1px solid var(--ui-border); background: var(--ui-bg); cursor: pointer;
+}
+
+/* ---------------- Split view ---------------- */
+#hmd-main { flex: 1; display: flex; min-height: 0; }
+#hmd-editor { width: var(--hmd-split); flex: none; display: flex; flex-direction: column; min-width: 0; }
+#hmd-splitter {
+  flex: none; width: 5px; cursor: col-resize; background: var(--ui-border); touch-action: none;
+  border-inline: 2px solid var(--ui-bg);
+}
+#hmd-splitter:hover, #hmd-splitter:focus-visible { background: var(--ui-accent); outline: none; }
+#hmd-formatbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 4px 8px;
+  background: var(--ui-bg); border-bottom: 1px solid var(--ui-border); user-select: none;
+}
+#hmd-formatbar button {
+  min-width: 28px; height: 26px; padding: 0 7px; border: 0; border-radius: 5px; background: none;
+  cursor: pointer; color: var(--ui-muted); white-space: nowrap;
+}
+#hmd-formatbar button:hover { background: var(--ui-hover); color: var(--ui-fg); }
+.hmd-sep { width: 1px; height: 18px; margin: 0 4px; background: var(--ui-border); }
+#hmd-cm { flex: 1; min-height: 0; }
+.hmd-editing #hmd-docs .markdown-body { padding: 24px 28px 120px; }
+
+/* CodeMirror, coloured by the app's theme variables */
+#hmd-cm .cm-editor { height: 100%; font-size: calc(14px * var(--hmd-zoom)); }
+#hmd-cm .cm-editor.cm-focused { outline: none; }
+#hmd-cm .cm-scroller { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; line-height: 1.55; }
+#hmd-cm .cm-content { padding: 12px 0 40px; caret-color: var(--ui-fg); }
+#hmd-cm .cm-line { padding: 0 12px 0 6px; }
+#hmd-cm .cm-cursor { border-left-color: var(--ui-fg); border-left-width: 2px; }
+#hmd-cm .cm-gutters { background: var(--doc-bg); color: var(--ui-muted); border-right: 1px solid var(--ui-border); }
+#hmd-cm .cm-activeLine, #hmd-cm .cm-activeLineGutter { background: var(--ed-line); }
+#hmd-cm .cm-selectionBackground,
+#hmd-cm .cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground { background: var(--ed-selection); }
+#hmd-cm .cm-selectionMatch { background: var(--ed-line); outline: 1px solid var(--ui-border); }
+#hmd-cm .cm-matchingBracket { background: none; outline: 1px solid var(--ui-muted); }
+#hmd-cm .cm-searchMatch { background: #ffd33d55; }
+#hmd-cm .cm-searchMatch-selected { background: #ff9b3d99; }
+#hmd-cm .cm-panels { background: var(--ui-bg); color: var(--ui-fg); border-color: var(--ui-border); }
+#hmd-cm .cm-panels input, #hmd-cm .cm-panels button {
+  background: var(--doc-bg); color: var(--ui-fg); border: 1px solid var(--ui-border); border-radius: 5px;
+}
+#hmd-cm .cm-panel.cm-search { font-family: "Segoe UI", system-ui, sans-serif; }
+
+/* ---------------- Question dialog ---------------- */
+.hmd-modal { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: #0006; }
+.hmd-modal-box {
+  width: min(440px, 92vw); padding: 20px 22px; border-radius: 12px; background: var(--doc-bg);
+  border: 1px solid var(--ui-border); box-shadow: 0 16px 48px #0006;
+}
+.hmd-modal h2 { margin: 0 0 6px; font-size: 17px; }
+.hmd-modal p { margin: 0 0 18px; color: var(--ui-muted); font-size: 14px; overflow-wrap: anywhere; }
+.hmd-modal-buttons { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.hmd-modal-buttons button {
+  padding: 6px 14px; border-radius: 6px; border: 1px solid var(--ui-border); background: var(--ui-bg); cursor: pointer;
+}
+.hmd-modal-buttons button.primary { background: var(--ui-accent); border-color: var(--ui-accent); color: #fff; }
+.hmd-modal-buttons button.danger { color: #d1242f; }
+
 /* ---------------- Documents ---------------- */
-#hmd-docs { flex: 1; overflow: auto; position: relative; scroll-behavior: auto; }
+#hmd-docs { flex: 1; min-width: 0; overflow: auto; position: relative; scroll-behavior: auto; }
 #hmd-docs .markdown-body {
   max-width: 940px;
   margin: 0 auto;

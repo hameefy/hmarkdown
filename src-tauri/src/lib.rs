@@ -2,6 +2,7 @@
 //! auto-reload, math macros file and PDF export. The window never loads
 //! anything from the network (see `on_navigation` and the CSP in tauri.conf.json).
 
+mod files;
 mod pdf;
 mod watch;
 
@@ -13,8 +14,6 @@ use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindow, Webvi
 
 /// Files given on the command line at start-up (double-click in Explorer).
 struct LaunchFiles(Mutex<Vec<String>>);
-
-const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
 
 /// Turn command-line arguments into existing file paths.
 fn file_args(args: &[String], cwd: Option<&Path>) -> Vec<String> {
@@ -36,41 +35,40 @@ fn file_args(args: &[String], cwd: Option<&Path>) -> Vec<String> {
         .collect()
 }
 
-/// Decode a text file: UTF-8 (with or without BOM) or UTF-16 with BOM.
-fn decode_text(bytes: &[u8]) -> String {
-    if bytes.starts_with(&[0xFF, 0xFE]) || bytes.starts_with(&[0xFE, 0xFF]) {
-        let le = bytes[0] == 0xFF;
-        let units: Vec<u16> = bytes[2..]
-            .chunks_exact(2)
-            .map(|c| if le { u16::from_le_bytes([c[0], c[1]]) } else { u16::from_be_bytes([c[0], c[1]]) })
-            .collect();
-        return String::from_utf16_lossy(&units);
-    }
-    let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
-    String::from_utf8_lossy(bytes).into_owned()
-}
-
 #[tauri::command]
 fn launch_files(state: State<'_, LaunchFiles>) -> Vec<String> {
     std::mem::take(&mut *state.0.lock().unwrap())
 }
 
-#[tauri::command]
-fn read_text_file(app: AppHandle, path: String) -> Result<String, String> {
-    let p = PathBuf::from(&path);
-    let meta = std::fs::metadata(&p).map_err(|e| e.to_string())?;
-    if !meta.is_file() {
-        return Err("not a file".into());
-    }
-    if meta.len() > MAX_FILE_BYTES {
-        return Err("the file is larger than 64 MB".into());
-    }
-    let bytes = std::fs::read(&p).map_err(|e| e.to_string())?;
-    // Let the preview show images stored next to the document (and in subfolders).
-    if let Some(dir) = p.parent() {
+/// Let the preview show images stored next to the document (and in subfolders).
+fn allow_pictures(app: &AppHandle, document: &Path) {
+    if let Some(dir) = document.parent() {
         let _ = app.asset_protocol_scope().allow_directory(dir, true);
     }
-    Ok(decode_text(&bytes))
+}
+
+#[tauri::command]
+fn read_text_file(app: AppHandle, path: String) -> Result<files::Document, String> {
+    let p = PathBuf::from(&path);
+    let document = files::read(&p)?;
+    allow_pictures(&app, &p);
+    Ok(document)
+}
+
+// async: a slow or synchronised drive must not freeze the window.
+#[tauri::command]
+async fn save_text_file(
+    app: AppHandle,
+    path: String,
+    content: String,
+    encoding: files::Encoding,
+    eol: files::Eol,
+    expected: Option<String>,
+) -> Result<files::Saved, String> {
+    let p = PathBuf::from(&path);
+    let saved = files::save(&p, &content, encoding, eol, expected.as_deref())?;
+    allow_pictures(&app, &p);
+    Ok(saved)
 }
 
 #[tauri::command]
@@ -99,7 +97,7 @@ fn load_macros(app: AppHandle, default_content: String) -> Result<Macros, String
     if !file.exists() {
         std::fs::write(&file, default_content.replace('\n', "\r\n")).map_err(|e| e.to_string())?;
     }
-    let content = decode_text(&std::fs::read(&file).map_err(|e| e.to_string())?);
+    let content = files::decode(&std::fs::read(&file).map_err(|e| e.to_string())?).content;
     Ok(Macros { content, path: file.to_string_lossy().into_owned() })
 }
 
@@ -153,6 +151,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             launch_files,
             read_text_file,
+            save_text_file,
             watch_file,
             unwatch_file,
             load_macros,
@@ -165,13 +164,6 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn decodes_utf8_bom_and_utf16() {
-        assert_eq!(decode_text(b"\xEF\xBB\xBF# Hi"), "# Hi");
-        assert_eq!(decode_text(b"\xFF\xFE#\x00 \x00H\x00i\x00"), "# Hi");
-        assert_eq!(decode_text("√x".as_bytes()), "√x");
-    }
 
     #[test]
     fn keeps_only_existing_files() {

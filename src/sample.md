@@ -159,3 +159,5 @@ A sentence with a footnote.[^1]
 | <kbd>Ctrl</kbd>+<kbd>P</kbd> | Print | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> | Export PDF |
 | <kbd>Ctrl</kbd>+<kbd>Tab</kbd> | Next tab | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> | Theme |
 | <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> | Text size | <kbd>F5</kbd> | Reload file and macros |
+| <kbd>Ctrl</kbd>+<kbd>E</kbd> | Editor on / off | <kbd>Ctrl</kbd>+<kbd>N</kbd> | New document |
+| <kbd>Ctrl</kbd>+<kbd>S</kbd> | Save | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Save as |

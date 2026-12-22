@@ -13,8 +13,17 @@
     <header id="hmd-toolbar">
       <div id="hmd-tabs" role="tablist"></div>
       <div class="hmd-actions">
+        <button id="btn-new" title="New document (Ctrl+N)" aria-label="New document">
+          <svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>
+        </button>
         <button id="btn-open" title="Open (Ctrl+O)" aria-label="Open">
           <svg viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2h8.4A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>
+        </button>
+        <button id="btn-save" title="Save (Ctrl+S); Save as (Ctrl+Shift+S)" aria-label="Save" disabled>
+          <svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H16l4 4v10.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M8 4v5h7V4M7.5 20v-6h9v6"/></svg>
+        </button>
+        <button id="btn-edit" title="Edit (Ctrl+E)" aria-label="Edit" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3"/></svg>
         </button>
         <button id="btn-find" title="Find (Ctrl+F)" aria-label="Find">
           <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></svg>
@@ -46,18 +55,48 @@
       <button data-act="close" title="Close (Esc)">&times;</button>
     </div>
 
+    <div id="hmd-disk-banner" class="hmd-notice" role="alert" hidden>
+      <span></span>
+      <button type="button" id="disk-load">Load the version on disk</button>
+      <button type="button" id="disk-keep">Keep mine</button>
+    </div>
+    <div id="hmd-lossy-banner" class="hmd-notice" role="status" hidden>
+      This file is not valid UTF-8 text. Saving will make a UTF-8 copy under a new name.
+    </div>
+
+    <div id="hmd-main">
+    <section id="hmd-editor" aria-label="Editor" hidden>
+      <div id="hmd-formatbar" role="toolbar" aria-label="Formatting">
+        <button type="button" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button type="button" data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+        <button type="button" data-cmd="h2" title="Heading (Ctrl+1 … Ctrl+6 set the level)">H</button>
+        <button type="button" data-cmd="link" title="Link (Ctrl+K)">Link</button>
+        <button type="button" data-cmd="code" title="Code">&lt;/&gt;</button>
+        <span class="hmd-sep"></span>
+        <button type="button" data-cmd="math" title="Inline math (Ctrl+M)">$x$</button>
+        <button type="button" data-cmd="equation" title="Display equation (Ctrl+Shift+M)">$$&#8721;$$</button>
+        <span class="hmd-sep"></span>
+        <button type="button" data-cmd="table" title="Insert a table">Table</button>
+        <button type="button" data-cmd="mermaid" title="Insert a Mermaid flowchart">Diagram</button>
+      </div>
+      <div id="hmd-cm"></div>
+    </section>
+    <div id="hmd-splitter" role="separator" aria-orientation="vertical" aria-label="Resize editor and preview" tabindex="0" hidden></div>
     <main id="hmd-docs">
       <section id="hmd-welcome">
         <img src="./logo.svg" alt="" class="hmd-logo" />
         <h1>HMarkdown</h1>
-        <p>A simple, offline Markdown viewer.</p>
+        <p>A simple, offline Markdown viewer and editor.</p>
         <div class="hmd-welcome-actions">
           <button id="welcome-open" class="primary">Open a file</button>
+          <button id="welcome-new">New document</button>
           <button id="welcome-sample">Show the sample document</button>
         </div>
         <p class="hmd-hint">or drag a <code>.md</code> file onto this window</p>
         <table class="hmd-shortcuts">
           <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Open</td><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Find</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>E</kbd></td><td>Edit</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>New</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>Save as</td></tr>
           <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Print</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd></td><td>Export PDF</td></tr>
           <tr><td><kbd>Ctrl</kbd>+<kbd>W</kbd></td><td>Close tab</td><td><kbd>Ctrl</kbd>+<kbd>Tab</kbd></td><td>Next tab</td></tr>
           <tr><td><kbd>Ctrl</kbd>+<kbd>+</kbd>/<kbd>&minus;</kbd></td><td>Text size</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></td><td>Theme</td></tr>
@@ -65,6 +104,7 @@
         </table>
       </section>
     </main>
+    </div>
 
     <div id="hmd-drop" hidden><div>Drop Markdown files to open them</div></div>
     <div id="hmd-toast" role="status" hidden></div>

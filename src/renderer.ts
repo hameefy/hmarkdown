@@ -174,6 +174,33 @@ function inlineDisplayMath(md: MarkdownIt, renderMath: (tex: string, display: bo
 }
 
 // ---------------------------------------------------------------------------
+// Source line numbers (data-line) on block elements, so that the preview can be
+// scrolled together with the editor.
+// ---------------------------------------------------------------------------
+
+/** Lines of the file that come before the Markdown body (front matter). */
+let lineOffset = 0;
+
+function sourceLines(md: MarkdownIt): void {
+  md.core.ruler.push("hmd_lines", (state) => {
+    for (const t of state.tokens) {
+      if (t.map && t.nesting >= 0 && t.type !== "inline") t.attrSet("data-line", String(t.map[0] + lineOffset));
+    }
+  });
+  // These renderers ignore token attributes, so the number is added to their first tag.
+  for (const name of ["fence", "code_block", "math_block"]) {
+    const render = md.renderer.rules[name];
+    if (!render) continue;
+    md.renderer.rules[name] = (tokens, idx, options, env, self) => {
+      const html = render(tokens, idx, options, env, self);
+      const line = tokens[idx].attrGet("data-line");
+      if (line === null || /^\s*<[^>]*\sdata-line=/.test(html)) return html;
+      return html.replace(/^(\s*<[a-zA-Z][^>]*?)(\/?>)/, `$1 data-line="${line}"$2`);
+    };
+  }
+}
+
+// ---------------------------------------------------------------------------
 // The markdown-it instance.
 // ---------------------------------------------------------------------------
 
@@ -209,6 +236,7 @@ function createMarkdown(): MarkdownIt {
   md.use(tasklist, { disabled: true });
   md.use(alert);
   headingAnchors(md);
+  sourceLines(md);
   return md;
 }
 
@@ -284,10 +312,12 @@ export function renderMarkdown(source: string, fileName = ""): RenderResult {
   if (error) warnings.push(`Front matter could not be read: ${error}`);
 
   mermaidSources = [];
+  // (An .mmd file is wrapped in a fence whose first line stands for source line 0.)
+  lineOffset = /\.(mmd|mermaid)$/i.test(fileName) ? 0 : text.split("\n").length - body.split("\n").length;
   const rendered = md.render(body);
   // The copy button is added after sanitising (DOMPurify removes <button>).
   const clean = sanitize(rendered).replace(
-    /<div class="hmd-code">(<span class="hmd-code-lang">[^<]*<\/span>)?/g,
+    /<div class="hmd-code"[^>]*>(<span class="hmd-code-lang">[^<]*<\/span>)?/g,
     (m) => m + '<button class="hmd-copy" type="button" title="Copy code">Copy</button>',
   );
   const fm = frontMatter ? frontMatterTable(frontMatter) : "";
