@@ -625,15 +625,19 @@ async function maySafelyClose(tab: Tab): Promise<boolean> {
     "cancel",
   );
   if (choice === "discard") return true;
-  return choice === "save" && (await save(tab));
+  // Typing can continue while the file is being written: stay open if it did.
+  return choice === "save" && (await save(tab)) && !isDirty(tab);
 }
 
 async function mayCloseWindow(): Promise<boolean> {
   if (dialogOpen()) return false;
+  const discarded = new Map<Tab, string>(); // text the writer chose not to keep
   for (const tab of [...tabs]) {
     if (!(await maySafelyClose(tab))) return false;
+    if (isDirty(tab)) discarded.set(tab, tab.content);
   }
-  return true;
+  // A document dealt with earlier may have been edited while a later one was saving.
+  return tabs.every((t) => !isDirty(t) || discarded.get(t) === t.content);
 }
 
 async function closeTab(tab: Tab): Promise<void> {
