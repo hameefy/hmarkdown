@@ -1,12 +1,12 @@
 ---
 title: HMarkdown quick start
-version: 0.1.1
+version: 0.2.0
 time needed: about 15 minutes
 ---
 
 # HMarkdown — Quick Start Guide
 
-HMarkdown is a simple viewer for Markdown (`.md`) files. It shows them the way GitHub does,
+HMarkdown is a simple viewer and editor for Markdown (`.md`) files. It shows them the way GitHub does,
 with **mathematics**, **diagrams** and **highlighted code**, and it works completely offline.
 
 > [!TIP]
@@ -25,12 +25,12 @@ Download from the [Releases page](https://github.com/hameefy/hmarkdown/releases)
 
 | File | What it is | When to use it |
 |--|--|--|
-| `HMarkdown_0.1.1_x64-setup.exe` | Installer | Normal use (recommended) |
-| `HMarkdown_0.1.1_x64_portable.zip` | Just `HMarkdown.exe`, no installation | USB stick or quick try |
+| `HMarkdown_0.2.0_x64-setup.exe` | Installer | Normal use (recommended) |
+| `HMarkdown_0.2.0_x64_portable.zip` | Just `HMarkdown.exe`, no installation | USB stick or quick try |
 
 ## 2. Install (2 minutes)
 
-1. Download `HMarkdown_0.1.1_x64-setup.exe`.
+1. Download `HMarkdown_0.2.0_x64-setup.exe`.
 2. Double-click it. If you already have an older version, this updates it; your math macros are kept.
 3. Windows may say **"Windows protected your PC"**. This appears because the installer is not
    code-signed yet. Click **More info → Run anyway**.
@@ -70,6 +70,7 @@ From then on, double-clicking a Markdown file opens it in HMarkdown.
 | Copy an equation as LaTeX | Select the equation and press <kbd>Ctrl</kbd>+<kbd>C</kbd>, then paste into a `.tex` file |
 | Print | <kbd>Ctrl</kbd>+<kbd>P</kbd> |
 | Save as PDF | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> (or the PDF button) |
+| Edit the file | <kbd>Ctrl</kbd>+<kbd>E</kbd> (see section 9) |
 | Switch / close tabs | <kbd>Ctrl</kbd>+<kbd>Tab</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd> |
 | See every feature | <kbd>F1</kbd> opens the built-in sample document |
 
@@ -161,7 +162,21 @@ They are blocked so HMarkdown never goes online by itself. A yellow bar offers
 
 ![A remote picture](https://example.com/remote-picture.png)
 
-## 9. Checklist: test the app
+## 9. Editing
+
+Press <kbd>Ctrl</kbd>+<kbd>E</kbd> (or the pencil button). The source appears on the left and the
+preview on the right; they scroll together, and you can drag the divider. Press
+<kbd>Ctrl</kbd>+<kbd>E</kbd> again to go back to reading.
+
+- **Save** with <kbd>Ctrl</kbd>+<kbd>S</kbd>. A blue dot on the tab means there are unsaved changes.
+- **New document:** <kbd>Ctrl</kbd>+<kbd>N</kbd>. **Save a copy:** <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>.
+- **Toolbar:** bold, italic, heading, link, code, inline math, display equation, table, diagram.
+- **Find and replace:** <kbd>Ctrl</kbd>+<kbd>F</kbd> while typing in the editor.
+- If another program changes the file while you have unsaved changes, a yellow bar asks whether to
+  load its version or keep yours. After loading, <kbd>Ctrl</kbd>+<kbd>Z</kbd> in the editor brings
+  your text back.
+
+## 10. Checklist: test the app
 
 Work through this list after installing. Note anything that does not behave as described.
 
@@ -173,6 +188,11 @@ Work through this list after installing. Note anything that does not behave as d
 - [ ] Clicking the diagram (or **Expand**) opens it full screen; zoom and drag work
 - [ ] <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> switches to dark and back
 - [ ] **Auto-reload:** open this file in Notepad as well, change a sentence, save; HMarkdown updates by itself
+- [ ] **Edit:** <kbd>Ctrl</kbd>+<kbd>E</kbd> on a copy of a file; type, and the preview follows; scroll either side and the other keeps pace
+- [ ] **Save:** <kbd>Ctrl</kbd>+<kbd>S</kbd>, then open the file in Notepad and check the change is there
+- [ ] **Unsaved changes:** type something and close the window; you are asked to save
+- [ ] **Two editors:** with unsaved text in HMarkdown, change the file in Notepad and save; a yellow bar asks which version to keep
+- [ ] **New document:** <kbd>Ctrl</kbd>+<kbd>N</kbd>, type, <kbd>Ctrl</kbd>+<kbd>S</kbd>, choose a name
 - [ ] **Second file:** double-click another `.md` file while HMarkdown is open; it opens as a new tab
 - [ ] **Print:** <kbd>Ctrl</kbd>+<kbd>P</kbd> shows a light, A4 preview with the file name and page numbers at the bottom, and no date or title at the top
 - [ ] **Missing picture:** open `docs/examples/missing-picture.md`; a yellow bar names the picture that cannot be shown
@@ -180,7 +200,7 @@ Work through this list after installing. Note anything that does not behave as d
 - [ ] **Macros:** in `docs/examples/links-and-macros.md`, add the `\argmid` macro it describes with the Σ button, save, press <kbd>F5</kbd>; the red formula becomes correct
 - [ ] **Links:** open `docs/examples/links-and-macros.md`; the links to other files open new tabs, the section link scrolls, and the web link opens your browser
 
-## 10. If something goes wrong
+## 11. If something goes wrong
 
 | Problem | What to do |
 |--|--|
@@ -196,7 +216,7 @@ Work through this list after installing. Note anything that does not behave as d
 Your macros file stays in `%APPDATA%\com.hameefy.hmarkdown\`; delete that folder too if you want
 everything gone.
 
-## 11. Reporting a problem
+## 12. Reporting a problem
 
 Write down:
 

@@ -45,5 +45,5 @@ export function frontMatterTable(data: Record<string, unknown>): string {
   const rows = Object.entries(data)
     .map(([k, v]) => `<tr><th>${esc(k)}</th><td>${show(v)}</td></tr>`)
     .join("");
-  return `<table class="hmd-frontmatter"><tbody>${rows}</tbody></table>\n`;
+  return `<table class="hmd-frontmatter" data-line="0"><tbody>${rows}</tbody></table>\n`;
 }

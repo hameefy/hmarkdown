@@ -2,7 +2,7 @@
 
 # HMarkdown
 
-A simple, fully offline Markdown viewer for Windows. It shows `.md` files the way
+A simple, fully offline Markdown viewer and editor for Windows. It shows `.md` files the way
 GitHub does, with mathematics, diagrams and highlighted code, and it never connects
 to the internet.
 
@@ -15,6 +15,24 @@ Inspired by [SimpleMarkdownViewer](https://github.com/KrunchMuffin/SimpleMarkdow
 HMarkdown is a separate implementation built with Tauri 2.
 
 New here? Read the **[Quick Start Guide](docs/QUICKSTART.md)**, and open it in HMarkdown as your first test.
+
+## Editing
+
+Files open in preview. Press <kbd>Ctrl</kbd>+<kbd>E</kbd> (or the pencil button) for the split view.
+
+- Source and preview scroll together, and the preview updates as you type
+- **New** (<kbd>Ctrl</kbd>+<kbd>N</kbd>), **Save** (<kbd>Ctrl</kbd>+<kbd>S</kbd>), **Save as**
+  (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>); encoding (UTF-8, UTF-16) and line endings are kept
+- A blue dot marks unsaved changes, and closing asks before anything is lost
+- If another program changes a file you are editing, you choose which version to keep
+- Toolbar and shortcuts:
+
+| Keys | Action | Keys | Action |
+|--|--|--|--|
+| <kbd>Ctrl</kbd>+<kbd>B</kbd> | Bold | <kbd>Ctrl</kbd>+<kbd>I</kbd> | Italic |
+| <kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>6</kbd> | Heading level | <kbd>Ctrl</kbd>+<kbd>K</kbd> | Link |
+| <kbd>Ctrl</kbd>+<kbd>M</kbd> | Inline math | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> | Display equation |
+| <kbd>Ctrl</kbd>+<kbd>F</kbd> or <kbd>Ctrl</kbd>+<kbd>H</kbd> | Find and replace | <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd> | Undo / redo |
 
 ## Features
 
@@ -41,6 +59,10 @@ HMarkdown is fully offline. Every script, style and font is inside the app. The 
 Content Security Policy blocks network access, and there is no update checker and no
 telemetry. Remote images in a document (`https://…`) are blocked until you click
 **Load remote images** for that document. Scripts inside Markdown files never run.
+
+A link to a file on your computer opens documents, pictures, text, data, sound and video only.
+Anything else, such as a program or script, is never run; it is shown in its folder. Links and
+pictures that point to another computer on the network are not opened.
 
 ## What you need
 
@@ -78,6 +100,8 @@ WebView2 runtime, which Windows 11 always has).
 | <kbd>Ctrl</kbd>+<kbd>P</kbd> | Print | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> | Export PDF |
 | <kbd>Ctrl</kbd>+<kbd>Tab</kbd> | Next tab | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> | Theme |
 | <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> | Text size | <kbd>F5</kbd> | Reload file and macros |
+| <kbd>Ctrl</kbd>+<kbd>E</kbd> | Editor on / off | <kbd>Ctrl</kbd>+<kbd>N</kbd> | New document |
+| <kbd>Ctrl</kbd>+<kbd>S</kbd> | Save | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Save as |
 | <kbd>F1</kbd> | Sample document | | |
 
 ## Math macros
@@ -100,6 +124,7 @@ Requirements: Node.js 22+, Rust (stable, via [rustup](https://rustup.rs)), and o
 
 ```powershell
 npm ci
+npm test                   # front-end unit tests (cargo test in src-tauri for the rest)
 npm run tauri dev          # run with live reload while developing
 npm run tauri build        # installer in src-tauri\target\release\bundle\nsis\
 ```
@@ -114,7 +139,9 @@ The front end alone can be tried in a browser with `npm run dev`, then
 
 ```
 src/                 front end (TypeScript)
-  main.ts            tabs, toolbar, keyboard, theme, printing, links, images
+  main.ts            tabs, saving, toolbar, keyboard, theme, printing, links, images
+  editor/            CodeMirror editor, formatting, math colouring, split view and scroll sync
+  dialog.ts          questions about unsaved changes
   renderer.ts        markdown-it + KaTeX + sanitising (DOMPurify)
   mermaidView.ts     diagrams and the zoom/pan viewer
   find.ts            find bar (CSS Custom Highlight API)
@@ -124,21 +151,21 @@ src/                 front end (TypeScript)
 src-tauri/           back end (Rust)
   src/lib.rs         commands, single instance, navigation guard
   src/watch.rs       auto-reload file watcher
+  src/files.rs       reading and safe saving (encoding, line endings, atomic replace)
   src/pdf.rs         PDF export via WebView2 PrintToPdf
   tauri.conf.json    window, CSP, installer and file associations
 design/              icon source: make_icon.py turns the hand-drawn "hmd" into the 3D icon
-docs/                screenshots
+tests/               front-end unit tests (Vitest)
+docs/                quick start guide, examples and screenshots
 ```
 
 ## Roadmap
 
-- **0.2 — Editor:** Ctrl+E split view (CodeMirror 6), synchronised scrolling, save / save as,
-  formatting shortcuts (bold, heading, insert equation, table, Mermaid template)
 - **0.3 — Extras:** folder sidebar, export to HTML, export diagrams as SVG/PNG, recent files
 
 ## Credits
 
-Built with [Tauri](https://tauri.app), [markdown-it](https://github.com/markdown-it/markdown-it),
+Built with [Tauri](https://tauri.app), [CodeMirror](https://codemirror.net), [markdown-it](https://github.com/markdown-it/markdown-it),
 [KaTeX](https://katex.org), [Mermaid](https://mermaid.js.org), [highlight.js](https://highlightjs.org),
 [DOMPurify](https://github.com/cure53/DOMPurify), [github-markdown-css](https://github.com/sindresorhus/github-markdown-css)
 and [@mdit plugins](https://mdit-plugins.github.io).

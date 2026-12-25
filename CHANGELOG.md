@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.0 (December 2026)
+
+HMarkdown is now an editor as well as a viewer. Files still open in preview only.
+
+- **Split view** (<kbd>Ctrl</kbd>+<kbd>E</kbd>): the Markdown source on the left and the preview on the
+  right, scrolling together, with a divider you can drag. The preview updates as you type.
+- **New, Save, Save as** (<kbd>Ctrl</kbd>+<kbd>N</kbd>, <kbd>Ctrl</kbd>+<kbd>S</kbd>,
+  <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>). A file keeps its encoding and line endings.
+- **Your work is protected.** Closing a tab or the window with unsaved changes asks first. If another
+  program changes a file you are editing, you choose which version to keep.
+- **Formatting toolbar and shortcuts:** bold, italic, heading, link, code, inline math, display
+  equation, table and Mermaid flowchart.
+- **Find and replace** in the editor (<kbd>Ctrl</kbd>+<kbd>F</kbd>).
+- Mathematics is coloured as mathematics in the source.
+- **Safer links.** Clicking a link to a local file opens only documents, pictures, text, data, sound
+  and video. Programs, scripts and all other types are never run; they are shown in their folder.
+  Links and pictures that point to another computer on the network are not opened.
+
+To update, run the new installer over the old version. Your math macros are kept.
+
 ## 0.1.1 (December 2026)
 
 - **Missing pictures are now reported.** A yellow bar names each picture that cannot be shown and
