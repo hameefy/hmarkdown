@@ -7,7 +7,7 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
-import { openUrl, openPath } from "@tauri-apps/plugin-opener";
+import { openUrl } from "@tauri-apps/plugin-opener";
 
 export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -165,8 +165,13 @@ export async function openExternal(url: string): Promise<void> {
   else window.open(url, "_blank", "noopener");
 }
 
-export async function openWithSystem(path: string): Promise<void> {
-  if (isTauri) await openPath(path);
+/**
+ * Open a local file with its Windows program. The back end does this only for
+ * documents, pictures and the like; for any other type it shows the file in its
+ * folder ("shown", or "refused" if that fails), so a link never runs a program.
+ */
+export async function openWithSystem(path: string): Promise<"opened" | "shown" | "refused"> {
+  return isTauri ? invoke("open_linked_file", { path }) : "opened";
 }
 
 export async function setWindowTitle(title: string): Promise<void> {

@@ -14,6 +14,9 @@ HMarkdown is now an editor as well as a viewer. Files still open in preview only
   equation, table and Mermaid flowchart.
 - **Find and replace** in the editor (<kbd>Ctrl</kbd>+<kbd>F</kbd>).
 - Mathematics is coloured as mathematics in the source.
+- **Safer links.** Clicking a link to a local file opens only documents, pictures, text, data, sound
+  and video. Programs, scripts and all other types are never run; they are shown in their folder.
+  Links and pictures that point to another computer on the network are not opened.
 
 To update, run the new installer over the old version. Your math macros are kept.
 

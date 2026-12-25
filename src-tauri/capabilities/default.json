@@ -10,10 +10,6 @@
     "core:webview:allow-print",
     "dialog:allow-open",
     "dialog:allow-save",
-    "opener:default",
-    {
-      "identifier": "opener:allow-open-path",
-      "allow": [{ "path": "**" }]
-    }
+    "opener:default"
   ]
 }

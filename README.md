@@ -60,6 +60,10 @@ Content Security Policy blocks network access, and there is no update checker an
 telemetry. Remote images in a document (`https://…`) are blocked until you click
 **Load remote images** for that document. Scripts inside Markdown files never run.
 
+A link to a file on your computer opens documents, pictures, text, data, sound and video only.
+Anything else, such as a program or script, is never run; it is shown in its folder. Links and
+pictures that point to another computer on the network are not opened.
+
 ## What you need
 
 Windows 10 or 11 (64-bit) with the Microsoft Edge WebView2 runtime, which Windows 11 includes.

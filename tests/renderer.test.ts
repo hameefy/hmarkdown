@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { renderMarkdown } from "../src/renderer";
+import { isNetworkPath, renderMarkdown } from "../src/renderer";
 
 function lines(source: string, name = "a.md"): [string, number][] {
   const el = document.createElement("div");
@@ -21,5 +21,18 @@ describe("source line numbers in the preview", () => {
   });
   it("numbers an .mmd diagram from line 0", () => {
     expect(lines("graph TD\nA-->B", "a.mmd")).toEqual([["DIV", 0]]);
+  });
+});
+
+describe("paths that name another computer", () => {
+  it("are recognised however they are written", () => {
+    for (const p of ["\\\\server\\share\\a.pdf", "%5C%5Cserver%5Cshare", "//server/share/x.png", "/%2Fserver", " \\/server"]) {
+      expect(isNetworkPath(p), p).toBe(true);
+    }
+  });
+  it("leaves ordinary paths alone", () => {
+    for (const p of ["a.pdf", "figures/x.png", "..\\b.md", "/rooted.png", "50%.txt"]) {
+      expect(isNetworkPath(p), p).toBe(false);
+    }
   });
 });

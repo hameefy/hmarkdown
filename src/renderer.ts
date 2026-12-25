@@ -332,6 +332,16 @@ export function isRemoteUrl(url: string): boolean {
   return /^(https?:)?\/\//i.test(url);
 }
 
+/**
+ * Does a link or picture path written in a document name another computer
+ * (\\server\share or //server/share)? Merely opening one contacts that computer.
+ */
+export function isNetworkPath(written: string): boolean {
+  let path = written;
+  try { path = decodeURIComponent(written); } catch { /* keep it as written */ }
+  return /^\s*[\\/]{2}/.test(path);
+}
+
 /** Pure helper used by the DOM post-processor and by tests. */
 export function resolveRelative(baseDir: string, rel: string): string {
   const sep = baseDir.includes("\\") ? "\\" : "/";

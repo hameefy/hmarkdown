@@ -3,6 +3,7 @@
 //! anything from the network (see `on_navigation` and the CSP in tauri.conf.json).
 
 mod files;
+mod open;
 mod pdf;
 mod watch;
 
@@ -155,7 +156,8 @@ pub fn run() {
             watch_file,
             unwatch_file,
             load_macros,
-            export_pdf
+            export_pdf,
+            open::open_linked_file
         ])
         .run(tauri::generate_context!())
         .expect("error while running HMarkdown");

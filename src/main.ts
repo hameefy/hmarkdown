@@ -10,7 +10,7 @@ import hlLight from "highlight.js/styles/github.css?inline";
 import hlDark from "highlight.js/styles/github-dark.css?inline";
 import sampleDoc from "./sample.md?raw";
 
-import { renderMarkdown, setUserMacros, DEFAULT_MACROS_FILE, isRemoteUrl, resolveRelative } from "./renderer";
+import { renderMarkdown, setUserMacros, DEFAULT_MACROS_FILE, isRemoteUrl, isNetworkPath, resolveRelative } from "./renderer";
 import { renderMermaid, openDiagramViewer } from "./mermaidView";
 import { FindBar } from "./find";
 import { SplitView } from "./editor/split";
@@ -217,6 +217,9 @@ function postProcess(tab: Tab): void {
         img.title = `Remote image blocked: ${src}`;
         blocked++;
       }
+    } else if (isNetworkPath(src)) {
+      noteMissingImage(tab, img, src); // never fetched from another computer
+      img.removeAttribute("src");
     } else if (src && !/^(data|blob|asset|https?):/i.test(src) && tab.dir) {
       img.addEventListener("error", () => noteMissingImage(tab, img, src), { once: true });
       img.src = os.localFileUrl(resolveRelative(tab.dir, src));
@@ -828,14 +831,30 @@ docsEl.addEventListener("click", async (e) => {
   }
   if (!os.isTauri || !active.dir) return;
   const [file, anchor] = href.split("#");
+  if (isNetworkPath(file)) {
+    toast("Links to other computers on the network are not opened.", 5000);
+    return;
+  }
   const full = resolveRelative(active.dir, file);
   if (/\.(md|markdown|mdown|mkd|mkdn|mdwn|mmd|mermaid|txt)$/i.test(full)) {
     await openPaths([full]);
     if (anchor) active?.el.querySelector(`[id="${CSS.escape(decodeURIComponent(anchor))}"]`)?.scrollIntoView();
   } else {
-    void os.openWithSystem(full);
+    await openLocalFile(full);
   }
 });
+
+async function openLocalFile(path: string): Promise<void> {
+  try {
+    const outcome = await os.openWithSystem(path);
+    if (outcome !== "opened") {
+      const where = outcome === "shown" ? " It is shown in its folder." : "";
+      toast(`${baseName(path)} was not opened, to be safe.${where}`, 6000);
+    }
+  } catch (e) {
+    toast(`Could not open ${baseName(path)}: ${(e as Error).message ?? e}`, 6000);
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Toolbar and keyboard
@@ -874,7 +893,7 @@ $("#btn-theme").addEventListener("click", cycleTheme);
 $("#btn-find").addEventListener("click", () => find.open());
 $("#btn-help").addEventListener("click", () => void showSample());
 $("#btn-macros").addEventListener("click", () => {
-  if (macrosPath) void os.openWithSystem(macrosPath);
+  if (macrosPath) void openLocalFile(macrosPath);
   else toast("The macros file is available in the desktop app.");
 });
 $("#welcome-open").addEventListener("click", () => void openDialog());
