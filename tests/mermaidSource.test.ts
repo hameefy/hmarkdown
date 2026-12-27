@@ -31,6 +31,10 @@ describe("formulas in diagrams", () => {
     );
   });
 
+  it("reads statements on the line of the diagram type", () => {
+    expect(prepareDiagram("flowchart LR; A[$x$] --> B").split("\n")[0]).toBe('flowchart LR; A["$$x$$"] --> B');
+  });
+
   it("keeps quotes that are already there", () => {
     expect(flow('A["$\\frac{a}{b}$"] --> B(["$$x$$"])')).toBe('A["$$\\frac{a}{b}$$"] --> B(["$$x$$"])');
   });

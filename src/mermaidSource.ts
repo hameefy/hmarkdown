@@ -45,12 +45,15 @@ function prepareMath(source: string, macros: MathMacros): string {
   const flowchart = FLOWCHART_LIKE.test(type);
   let mathActor = false;
 
-  for (let i = start + 1; i < lines.length; i++) {
-    if (/^\s*(%%|click\b|style\b|classDef\b|linkStyle\b)/.test(lines[i])) continue;
-    const masked = mask(lines[i], formulas);
+  for (let i = start; i < lines.length; i++) {
+    // The first line may carry statements after the diagram type: graph TD; A --> B
+    const head = i === start ? (lines[i].match(/^[^;]*;?/)?.[0] ?? "") : "";
+    const rest = lines[i].slice(head.length);
+    if (/^\s*(%%|click\b|style\b|classDef\b|linkStyle\b)/.test(rest)) continue;
+    const masked = mask(rest, formulas);
     if (!HAS_PLACEHOLDER.test(masked)) continue;
     if (/^\s*(participant|actor)\b/.test(masked)) mathActor = true;
-    lines[i] = flowchart ? keepSpaces(quoteFlowchartLabels(masked)) : keepSpacesInText(masked);
+    lines[i] = head + (flowchart ? keepSpaces(quoteFlowchartLabels(masked)) : keepSpacesInText(masked));
   }
   if (formulas.length === 0) return source;
 

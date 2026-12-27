@@ -27,6 +27,10 @@ describe("math in the editor", () => {
     expect(nodes(`Text\n${block}\n\n*after*`, "BlockMath", "BulletList", "SetextHeading1", "Emphasis"))
       .toEqual([`BlockMath:${block}`, "Emphasis:*after*"]);
   });
+  it("lets \\[ on its own line end a paragraph", () => {
+    const block = "\\[\nf(x)\n- g(x)\n\\]";
+    expect(nodes(`Text\n${block}`, "BlockMath", "BulletList")).toEqual([`BlockMath:${block}`]);
+  });
   it("ends an unfinished block at a blank line", () => {
     expect(nodes("$$\nx\n\n# Title", "BlockMath", "ATXHeading1"))
       .toEqual(["BlockMath:$$\nx", "ATXHeading1:# Title"]);

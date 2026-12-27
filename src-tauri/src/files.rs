@@ -7,6 +7,7 @@ use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
 
@@ -134,6 +135,26 @@ pub fn read(path: &Path) -> Result<Document, String> {
     Ok(decode(&fs::read(path).map_err(|e| e.to_string())?))
 }
 
+fn is_document(path: &Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| SAVE_EXTENSIONS.iter().any(|x| e.eq_ignore_ascii_case(x)))
+}
+
+/// Whether `path` still holds the text the window expects (or does not exist).
+/// Without an expectation, anything may be replaced.
+fn unchanged(path: &Path, expected: Option<&str>) -> std::io::Result<bool> {
+    let Some(expected) = expected else { return Ok(true) };
+    match fs::read(path) {
+        Ok(bytes) => {
+            let now = decode(&bytes);
+            Ok(!now.lossy && now.content == normalise(expected))
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(true),
+        Err(e) => Err(e),
+    }
+}
+
 /// Save `content` to `path`. With `expected`, the file must still hold that text
 /// (or not exist any more); otherwise `Saved::Conflict` is returned.
 pub fn save(
@@ -143,36 +164,34 @@ pub fn save(
     eol: Eol,
     expected: Option<&str>,
 ) -> Result<Saved, String> {
-    let allowed = path
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| SAVE_EXTENSIONS.iter().any(|x| e.eq_ignore_ascii_case(x)));
-    if !allowed {
-        return Err("HMarkdown saves only Markdown, Mermaid and text files (for example .md)".into());
+    const REFUSED: &str = "HMarkdown saves only Markdown, Mermaid and text files (for example .md)";
+    if !is_document(path) {
+        return Err(REFUSED.into());
     }
-    if let Some(expected) = expected {
-        match fs::read(path) {
-            Ok(bytes) => {
-                let now = decode(&bytes);
-                if now.lossy || now.content != normalise(expected) {
-                    return Ok(Saved::Conflict);
-                }
-            }
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(e) => return Err(e.to_string()),
-        }
+    // One save at a time, so that two of our own cannot interleave.
+    static SAVING: Mutex<()> = Mutex::new(());
+    let _guard = SAVING.lock().unwrap_or_else(|e| e.into_inner());
+    // Save through a symbolic link to the file it points to, which must be a document too.
+    let target: PathBuf = if path.is_symlink() {
+        fs::canonicalize(path).map_err(|e| e.to_string())?
+    } else {
+        path.to_path_buf()
+    };
+    if !is_document(&target) {
+        return Err(REFUSED.into());
     }
-    write_atomic(path, &encode(content, encoding, eol)).map_err(|e| e.to_string())?;
-    Ok(Saved::Saved)
+    if !unchanged(&target, expected).map_err(|e| e.to_string())? {
+        return Ok(Saved::Conflict);
+    }
+    write_atomic(&target, &encode(content, encoding, eol), expected).map_err(|e| e.to_string())
 }
 
 /// Write to a temporary file beside the target, flush it to disk, then put it in
-/// the target's place. A crash or a full disk leaves the old file intact.
-fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+/// the target's place. A crash or a full disk leaves the old file intact. The
+/// target is compared once more at that last moment, because writing takes time.
+fn write_atomic(target: &Path, bytes: &[u8], expected: Option<&str>) -> std::io::Result<Saved> {
     static SERIAL: AtomicU32 = AtomicU32::new(0);
-    // Save through a symbolic link to the file it points to.
-    let target: PathBuf = if path.is_symlink() { fs::canonicalize(path)? } else { path.to_path_buf() };
-    let existing = fs::metadata(&target).ok();
+    let existing = fs::metadata(target).ok();
     if existing.as_ref().is_some_and(|m| m.permissions().readonly()) {
         return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, "the file is read-only"));
     }
@@ -187,13 +206,15 @@ fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         f.write_all(bytes)?;
         f.sync_all()?;
         drop(f);
-        if existing.is_some() {
-            replace(&temp, &target)
+        if !unchanged(target, expected)? {
+            Ok(Saved::Conflict)
+        } else if target.exists() {
+            replace(&temp, target, expected)
         } else {
-            fs::rename(&temp, &target)
+            fs::rename(&temp, target).map(|()| Saved::Saved)
         }
     })();
-    if result.is_err() {
+    if !matches!(result, Ok(Saved::Saved)) {
         let _ = fs::remove_file(&temp);
     }
     result
@@ -203,7 +224,7 @@ fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
 /// Another program (a virus scanner, a sync client) may hold the file for a
 /// moment, so a few attempts are made.
 #[cfg(windows)]
-fn replace(temp: &Path, target: &Path) -> std::io::Result<()> {
+fn replace(temp: &Path, target: &Path, expected: Option<&str>) -> std::io::Result<Saved> {
     use std::os::windows::ffi::OsStrExt;
     use windows::core::PCWSTR;
     use windows::Win32::Storage::FileSystem::{ReplaceFileW, REPLACE_FILE_FLAGS};
@@ -216,12 +237,15 @@ fn replace(temp: &Path, target: &Path) -> std::io::Result<()> {
             ReplaceFileW(PCWSTR(to.as_ptr()), PCWSTR(from.as_ptr()), PCWSTR::null(), REPLACE_FILE_FLAGS(0), None, None)
         };
         if done.is_ok() {
-            return Ok(());
+            return Ok(Saved::Saved);
         }
         std::thread::sleep(std::time::Duration::from_millis(40 * (attempt + 1)));
+        if !unchanged(target, expected)? {
+            return Ok(Saved::Conflict);
+        }
         // Some drives (network shares, FAT) do not support ReplaceFileW.
         match fs::rename(temp, target) {
-            Ok(()) => return Ok(()),
+            Ok(()) => return Ok(Saved::Saved),
             Err(e) => last = Some(e),
         }
     }
@@ -229,10 +253,10 @@ fn replace(temp: &Path, target: &Path) -> std::io::Result<()> {
 }
 
 #[cfg(not(windows))]
-fn replace(temp: &Path, target: &Path) -> std::io::Result<()> {
+fn replace(temp: &Path, target: &Path, _expected: Option<&str>) -> std::io::Result<Saved> {
     let permissions = fs::metadata(target)?.permissions();
     fs::set_permissions(temp, permissions)?;
-    fs::rename(temp, target)
+    fs::rename(temp, target).map(|()| Saved::Saved)
 }
 
 #[cfg(test)]
@@ -297,6 +321,33 @@ mod tests {
         // A file that was deleted meanwhile is simply written again.
         fs::remove_file(&f).unwrap();
         assert_eq!(save(&f, "mine", Encoding::Utf8, Eol::Lf, Some("old")), Ok(Saved::Saved));
+    }
+
+    #[test]
+    fn compares_again_at_the_moment_of_replacing() {
+        let dir = scratch("late");
+        let f = dir.join("note.md");
+        fs::write(&f, "theirs").unwrap(); // as if written after the first comparison
+        assert_eq!(write_atomic(&f, b"mine", Some("old")).unwrap(), Saved::Conflict);
+        assert_eq!(fs::read_to_string(&f).unwrap(), "theirs");
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_cannot_lead_a_save_into_another_file_type() {
+        let dir = scratch("link");
+        let script = dir.join("run.bat");
+        let real = dir.join("real.md");
+        fs::write(&script, "keep").unwrap();
+        fs::write(&real, "old").unwrap();
+        std::os::unix::fs::symlink(&script, dir.join("note.md")).unwrap();
+        std::os::unix::fs::symlink(&real, dir.join("alias.md")).unwrap();
+        assert!(save(&dir.join("note.md"), "x", Encoding::Utf8, Eol::Lf, None).is_err());
+        assert_eq!(fs::read_to_string(&script).unwrap(), "keep");
+        assert_eq!(save(&dir.join("alias.md"), "new", Encoding::Utf8, Eol::Lf, Some("old")), Ok(Saved::Saved));
+        assert_eq!(fs::read_to_string(&real).unwrap(), "new");
+        assert!(dir.join("alias.md").is_symlink());
     }
 
     #[test]

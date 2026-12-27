@@ -211,7 +211,11 @@ function postProcess(tab: Tab): void {
   tab.wrap.querySelector<HTMLElement>(".hmd-missing-banner")!.hidden = true;
   for (const img of Array.from(tab.el.querySelectorAll("img"))) {
     const src = img.getAttribute("src") ?? "";
-    if (isRemoteUrl(src)) {
+    if (isNetworkPath(src)) {
+      // Another computer (\\server or //server): never fetched, not even on request.
+      noteMissingImage(tab, img, src);
+      img.removeAttribute("src");
+    } else if (isRemoteUrl(src)) {
       if (!tab.remoteAllowed) {
         img.dataset.remoteSrc = src;
         img.removeAttribute("src");
@@ -219,9 +223,6 @@ function postProcess(tab: Tab): void {
         img.title = `Remote image blocked: ${src}`;
         blocked++;
       }
-    } else if (isNetworkPath(src)) {
-      noteMissingImage(tab, img, src); // never fetched from another computer
-      img.removeAttribute("src");
     } else if (src && !/^(data|blob|asset|https?):/i.test(src) && tab.dir) {
       img.addEventListener("error", () => noteMissingImage(tab, img, src), { once: true });
       img.src = os.localFileUrl(resolveRelative(tab.dir, src));
@@ -425,8 +426,11 @@ async function toggleEdit(): Promise<void> {
     tab.editing = false;
     stashEditor();
     if (tab.renderTimer) await renderTab(tab);
+    // Another tab may have been chosen meanwhile: the panes are then its own.
+    if (active !== tab) return;
     split.hide();
     await nextFrame();
+    if (active !== tab) return;
     split.scrollPreviewTo(line);
     find.refresh(false);
   } else {
@@ -436,6 +440,7 @@ async function toggleEdit(): Promise<void> {
     await showEditor(tab);
     if (active !== tab) return;
     await nextFrame();
+    if (active !== tab) return;
     const editor = split.editor!;
     if (fresh) {
       // Put the cursor where the writer was reading.
@@ -597,7 +602,9 @@ async function doSave(tab: Tab, as: boolean): Promise<boolean> {
   tab.lossy = false;
   tab.onDisk = null;
   if (moved) {
-    if (other) await closeTab(other);
+    // The file now belongs to this tab; no other tab may go on saving to it.
+    const rivals = tabs.filter((t) => t !== tab && !t.untitled && samePath(t.path, path));
+    for (const rival of rivals) await surrender(rival, text);
     if (tab.watched) void os.unwatchFile(tab.path);
     tab.path = path;
     tab.name = baseName(path);
@@ -612,6 +619,27 @@ async function doSave(tab: Tab, as: boolean): Promise<boolean> {
   updateNotice();
   toast(`Saved ${tab.name}`);
   return true;
+}
+
+/**
+ * Another tab has just been saved over this tab's file, which now holds `written`.
+ * The tab is closed, unless it has text of its own (typed while the file was being
+ * written): that is kept, as an unsaved document without a file.
+ */
+async function surrender(tab: Tab, written: string): Promise<void> {
+  if (!isDirty(tab) || tab.content === written) {
+    tab.saved = tab.content; // nothing of its own to lose
+    await closeTab(tab);
+    if (!tabs.includes(tab)) return;
+  }
+  if (tab.watched) void os.unwatchFile(tab.path);
+  tab.watched = false;
+  tab.untitled = true;
+  tab.saved = written;
+  tab.onDisk = null;
+  drawTabs();
+  updateNotice();
+  toast(`${tab.name} was replaced on disk. The text of the other tab is not saved: save it under another name.`, 9000);
 }
 
 /** Ask what to do with unsaved changes; true when the document may be closed. */

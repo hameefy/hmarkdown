@@ -69,7 +69,7 @@ export const mathSyntax: MarkdownConfig = {
     },
     endLeaf(_cx, line) {
       const s = line.text.slice(line.pos);
-      return s.startsWith("$$") && s.trim() === "$$";
+      return (s.startsWith("$$") || s.startsWith("\\[")) && (s.trim() === "$$" || s.trim() === "\\[");
     },
   }],
 };
