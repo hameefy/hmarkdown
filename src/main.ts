@@ -12,6 +12,7 @@ import sampleDoc from "./sample.md?raw";
 
 import { renderMarkdown, setUserMacros, DEFAULT_MACROS_FILE, isRemoteUrl, isNetworkPath, resolveRelative } from "./renderer";
 import { renderMermaid, openDiagramViewer } from "./mermaidView";
+import { prepareDiagram } from "./mermaidSource";
 import { FindBar } from "./find";
 import { SplitView } from "./editor/split";
 import { ask, dialogOpen } from "./dialog";
@@ -164,13 +165,14 @@ async function renderTab(tab: Tab): Promise<void> {
   clearTimeout(tab.renderTimer);
   tab.renderTimer = 0;
   const started = performance.now();
-  const { html, mermaid, title, warnings } = renderMarkdown(tab.content, tab.name);
+  const { html, mermaid, macros, title, warnings } = renderMarkdown(tab.content, tab.name);
   tab.title = title;
   const opened = Array.from(tab.el.querySelectorAll("details"), (d) => d.open);
   tab.el.innerHTML = html;
   tab.el.querySelectorAll("details").forEach((d, i) => { if (opened[i] !== undefined) d.open = opened[i]; });
   for (const el of Array.from(tab.el.querySelectorAll<HTMLElement>(".hmd-mermaid[data-mermaid-index]"))) {
     el.dataset.source = mermaid[Number(el.dataset.mermaidIndex)] ?? "";
+    el.dataset.prepared = prepareDiagram(el.dataset.source, macros);
   }
   postProcess(tab);
 
@@ -728,7 +730,7 @@ function saveSession(): void {
 }
 
 // ---------------------------------------------------------------------------
-// Printing and PDF export: always A4, light theme, file name + page numbers.
+// Printing and PDF export: always A4, light theme, page numbers only.
 // ---------------------------------------------------------------------------
 
 async function preparePrint(): Promise<() => void> {
@@ -741,14 +743,13 @@ async function preparePrint(): Promise<() => void> {
   // Open collapsed sections so their content is printed.
   const closed = Array.from(tab.el.querySelectorAll("details:not([open])")) as HTMLDetailsElement[];
   closed.forEach((d) => (d.open = true));
-  const label = tab.name.replace(/["\\]/g, "");
   // The empty margin boxes stop the print dialog adding its own date and title header.
   $("#hmd-page-style").textContent = `@page {
     @top-left { content: ""; }
     @top-center { content: ""; }
     @top-right { content: ""; }
     @bottom-center { content: ""; }
-    @bottom-left { content: "${label}"; }
+    @bottom-left { content: ""; }
     @bottom-right { content: counter(page) " / " counter(pages); }
   }`;
   await nextFrame();

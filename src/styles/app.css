@@ -260,6 +260,8 @@ button { font: inherit; color: inherit; }
 }
 .hmd-mermaid:hover .hmd-expand { opacity: 1; }
 .markdown-body .hmd-mermaid svg { max-width: 100%; height: auto; }
+/* A formula in a label takes no display-equation margin, also while Mermaid measures it. */
+foreignObject .katex-display, #katex-temp .katex-display { margin: 0 !important; padding: 0 !important; overflow: visible !important; }
 .markdown-body .hmd-mermaid-pending { text-align: left; opacity: 0.5; }
 .markdown-body .hmd-mermaid-error { cursor: default; text-align: left; }
 .hmd-mermaid-errmsg { color: #d1242f; font-size: 13px; margin-bottom: 6px; white-space: pre-wrap; }

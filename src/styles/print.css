@@ -1,10 +1,9 @@
 /* Printing and PDF export: A4, light theme (forced by the app before printing),
-   file name and page numbers in the footer (added at print time). */
+   page numbers in the footer (added at print time). */
 
 @page {
   size: A4;
   margin: 18mm 16mm 20mm 16mm;
-  @bottom-left { font: 9pt "Segoe UI", sans-serif; color: #59636e; }
   @bottom-right { font: 9pt "Segoe UI", sans-serif; color: #59636e; }
 }
 

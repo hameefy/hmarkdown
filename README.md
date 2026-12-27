@@ -45,7 +45,7 @@ Files open in preview. Press <kbd>Ctrl</kbd>+<kbd>E</kbd> (or the pencil button)
 - Highlighted code (Python, MATLAB, LaTeX, Julia, PowerShell, Bash, C/C++, R, JSON, YAML, …) with a Copy button
 - Find in page (<kbd>Ctrl</kbd>+<kbd>F</kbd>), with match count, case option, and matches inside collapsed sections
 - Print (<kbd>Ctrl</kbd>+<kbd>P</kbd>) and one-click PDF export (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>): A4, light theme,
-  file name and page numbers in the footer, code, equations and diagrams kept whole
+  page numbers in the footer, code, equations and diagrams kept whole
 - Tabs; files open in the running window
 - Auto-reload: when another program (an editor, Claude Code, a script) changes an open file,
   the view updates and keeps your place

@@ -120,6 +120,19 @@ flowchart LR
   B -- no --> D[Report the problem]
 ```
 
+Labels can hold mathematics, written as in the rest of the document:
+
+```mermaid
+flowchart LR
+  A[Choose $x_0$] --> B{$\|g_k\| \le \varepsilon$?}
+  B -- no --> C["Step: $x_{k+1} = x_k + \alpha_k d_k$"]
+  C --> B
+```
+
+This works in flowcharts, sequence and state diagrams and mind maps, but not in other diagram
+types. In a sequence diagram, do not use `;` outside the dollar signs, because Mermaid reads it as
+the end of a line.
+
 Files ending in `.mmd` open directly as a diagram.
 
 ## 8. Pictures, sharing and offline use
@@ -194,7 +207,7 @@ Work through this list after installing. Note anything that does not behave as d
 - [ ] **Two editors:** with unsaved text in HMarkdown, change the file in Notepad and save; a yellow bar asks which version to keep
 - [ ] **New document:** <kbd>Ctrl</kbd>+<kbd>N</kbd>, type, <kbd>Ctrl</kbd>+<kbd>S</kbd>, choose a name
 - [ ] **Second file:** double-click another `.md` file while HMarkdown is open; it opens as a new tab
-- [ ] **Print:** <kbd>Ctrl</kbd>+<kbd>P</kbd> shows a light, A4 preview with the file name and page numbers at the bottom, and no date or title at the top
+- [ ] **Print:** <kbd>Ctrl</kbd>+<kbd>P</kbd> shows a light, A4 preview with only the page number at the bottom, and no date or title at the top
 - [ ] **Missing picture:** open `docs/examples/missing-picture.md`; a yellow bar names the picture that cannot be shown
 - [ ] **Save as PDF:** <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, choose a name, then open the PDF
 - [ ] **Macros:** in `docs/examples/links-and-macros.md`, add the `\argmid` macro it describes with the Σ button, save, press <kbd>F5</kbd>; the red formula becomes correct

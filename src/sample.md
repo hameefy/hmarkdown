@@ -67,10 +67,10 @@ Click a diagram (or its **Expand** button) to open it full screen: scroll to zoo
 
 ```mermaid
 flowchart LR
-    A[Start: x0, d0 = -g0] --> B{Converged?}
+    A[Start: $x_0$, $d_0 = -g_0$] --> B{Converged?}
     B -- yes --> E[Stop]
-    B -- no --> C[Line search: alpha_k]
-    C --> D[Update x, g, beta_k, d]
+    B -- no --> C[Line search: $\alpha_k$]
+    C --> D[Update $x_k$, $g_k$, $\beta_k$, $d_k$]
     D --> B
 ```
 

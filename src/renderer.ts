@@ -293,6 +293,8 @@ export interface RenderResult {
   html: string;
   /** Mermaid sources, indexed by data-mermaid-index. */
   mermaid: string[];
+  /** The document's math macros, for formulas inside diagrams. */
+  macros: Record<string, unknown>;
   title: string;
   warnings: string[];
 }
@@ -325,7 +327,7 @@ export function renderMarkdown(source: string, fileName = ""): RenderResult {
   const h1 = body.match(/^#\s+(.+)$/m);
   const title = (frontMatter && typeof frontMatter.title === "string" && frontMatter.title) ||
     (h1 ? h1[1].replace(/[*_`$]/g, "").trim() : "");
-  return { html: fm + clean, mermaid: mermaidSources, title, warnings };
+  return { html: fm + clean, mermaid: mermaidSources, macros: documentMacros, title, warnings };
 }
 
 export function isRemoteUrl(url: string): boolean {

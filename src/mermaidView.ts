@@ -9,9 +9,16 @@ let counter = 0;
 const drawn = new Map<string, { id: string; svg: string }>();
 const DRAWN_LIMIT = 60;
 
+function mathFonts(): Promise<unknown> {
+  const katex = Array.from(document.fonts).filter((f) => f.family.includes("KaTeX"));
+  return Promise.all(katex.map((f) => f.load().catch(() => undefined)));
+}
+
 async function draw(source: string, theme: string): Promise<string> {
   const id = `hmd-mermaid-${++counter}`;
   const key = `${theme}\n${source}`;
+  // Labels are sized as they are drawn, so the formula fonts must be in by then.
+  if (source.includes("$$")) await mathFonts();
   try {
     const { svg } = await mermaid.render(id, source);
     drawn.set(key, { id, svg });
@@ -31,7 +38,7 @@ function copy(entry: { id: string; svg: string }): string {
 /** Put remembered diagrams in place at once (no flash of source text while typing). */
 function placeDrawn(blocks: HTMLElement[], theme: string): void {
   for (const block of blocks) {
-    if (drawn.has(`${theme}\n${block.dataset.source ?? ""}`)) void fill(block, theme);
+    if (drawn.has(`${theme}\n${drawingSource(block)}`)) void fill(block, theme);
   }
 }
 
@@ -43,6 +50,16 @@ function init(theme: "light" | "dark"): void {
     theme: theme === "dark" ? "dark" : "default",
     fontFamily: '-apple-system, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif',
     flowchart: { htmlLabels: false },
+    forceLegacyMathML: true, // draw formulas with KaTeX's own fonts, as in the text
+    // Labels may hold HTML; none of it may load anything from outside. Nor may a
+    // diagram's own %%{init}%% line change these settings or add CSS of its own.
+    secure: [
+      "secure", "securityLevel", "startOnLoad", "maxTextSize", "maxEdges", "suppressErrorRendering",
+      "dompurifyConfig", "themeCSS", "fontFamily", "altFontFamily",
+    ],
+    dompurifyConfig: {
+      FORBID_TAGS: ["img", "picture", "source", "video", "audio", "iframe", "object", "embed", "form", "input"],
+    },
   });
   initialisedTheme = theme;
 }
@@ -58,9 +75,14 @@ export async function renderMermaid(root: HTMLElement, theme: "light" | "dark"):
   }
 }
 
+/** The author's source, with any formulas prepared for Mermaid (see mermaidMath). */
+function drawingSource(block: HTMLElement): string {
+  return block.dataset.prepared ?? block.dataset.source ?? "";
+}
+
 /** Draw one diagram into its block. A remembered diagram is placed synchronously. */
 function fill(block: HTMLElement, theme: string): Promise<void> | void {
-  const source = block.dataset.source ?? "";
+  const source = drawingSource(block);
   const cached = drawn.get(`${theme}\n${source}`);
   const place = (svg: string) => {
     block.innerHTML = svg;
@@ -84,7 +106,7 @@ function fill(block: HTMLElement, theme: string): Promise<void> | void {
     head.className = "hmd-mermaid-errmsg";
     head.textContent = `Mermaid error: ${(e as Error).message ?? String(e)}`;
     const pre = document.createElement("pre");
-    pre.textContent = source;
+    pre.textContent = block.dataset.source ?? ""; // what the author wrote
     block.replaceChildren(head, pre);
     block.dataset.renderedTheme = theme;
   });
