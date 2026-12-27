@@ -84,8 +84,8 @@ export class FindBar {
     this.clear();
   }
 
-  /** Re-run the search after the document changed (tab switch, reload). */
-  refresh(): void { if (this.isOpen) this.search(); }
+  /** Re-run the search after the document changed (tab switch, reload, typing). */
+  refresh(scroll = true): void { if (this.isOpen) this.search(scroll); }
 
   next(dir: 1 | -1 = 1): void {
     if (!this.isOpen) this.open(); else this.step(dir);
@@ -98,7 +98,7 @@ export class FindBar {
     this.count.textContent = "";
   }
 
-  private search(): void {
+  private search(scroll = true): void {
     const root = this.getRoot();
     const query = this.input.value;
     this.clear();
@@ -124,15 +124,16 @@ export class FindBar {
     const top = 80;
     const firstVisible = this.ranges.findIndex((r) => r.getBoundingClientRect().top >= top);
     this.current = (firstVisible === -1 ? 0 : firstVisible) - 1;
-    this.step(1);
+    this.step(1, scroll);
   }
 
-  private step(dir: 1 | -1): void {
+  private step(dir: 1 | -1, scroll = true): void {
     if (this.ranges.length === 0) return;
     this.current = (this.current + dir + this.ranges.length) % this.ranges.length;
     const r = this.ranges[this.current];
     if (this.supported) CSS.highlights.set("hmd-find-current", new Highlight(r));
     this.count.textContent = `${this.current + 1} of ${this.ranges.length}`;
+    if (!scroll) return;
     const el = (r.startContainer.parentElement as HTMLElement | null);
     // Open collapsed <details> that contain the match.
     for (let d = el?.closest("details"); d; d = d.parentElement?.closest("details")) d.open = true;

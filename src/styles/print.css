@@ -1,10 +1,9 @@
 /* Printing and PDF export: A4, light theme (forced by the app before printing),
-   file name and page numbers in the footer (added at print time). */
+   page numbers in the footer (added at print time). */
 
 @page {
   size: A4;
   margin: 18mm 16mm 20mm 16mm;
-  @bottom-left { font: 9pt "Segoe UI", sans-serif; color: #59636e; }
   @bottom-right { font: 9pt "Segoe UI", sans-serif; color: #59636e; }
 }
 
@@ -12,8 +11,10 @@
   html, body { height: auto; overflow: visible; background: #fff; }
   body { display: block; }
   #hmd-toolbar, #hmd-find, #hmd-welcome, #hmd-drop, #hmd-toast, .hmd-viewer,
+  #hmd-editor, #hmd-splitter, .hmd-notice, .hmd-modal,
   .hmd-warnings, .hmd-remote-banner, .hmd-missing-banner, .hmd-copy, .hmd-code-lang, .hmd-expand,
   .hmd-doc[hidden] { display: none !important; }
+  #hmd-main { display: block; }
   #hmd-docs { overflow: visible; }
 
   #hmd-docs .markdown-body {

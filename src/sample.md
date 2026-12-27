@@ -67,10 +67,10 @@ Click a diagram (or its **Expand** button) to open it full screen: scroll to zoo
 
 ```mermaid
 flowchart LR
-    A[Start: x0, d0 = -g0] --> B{Converged?}
+    A[Start: $x_0$, $d_0 = -g_0$] --> B{Converged?}
     B -- yes --> E[Stop]
-    B -- no --> C[Line search: alpha_k]
-    C --> D[Update x, g, beta_k, d]
+    B -- no --> C[Line search: $\alpha_k$]
+    C --> D[Update $x_k$, $g_k$, $\beta_k$, $d_k$]
     D --> B
 ```
 
@@ -127,7 +127,7 @@ end
 
 - [x] Render Markdown like GitHub
 - [x] Mathematics and diagrams
-- [ ] Editor (coming in the next version)
+- [x] Editor with live preview (<kbd>Ctrl</kbd>+<kbd>E</kbd>)
 
 > [!TIP]
 > Links to other `.md` files open in a new tab; web links open in your browser.
@@ -136,7 +136,7 @@ end
 > Remote images such as the one below are blocked until you press **Load remote images**,
 > so HMarkdown never goes online by itself.
 
-![A remote image](https://example.com/picture.png)
+![The HMarkdown icon, loaded from GitHub](https://raw.githubusercontent.com/hameefy/hmarkdown/main/src-tauri/icons/128x128.png)
 
 <details>
 <summary>Click to show a hidden section</summary>
@@ -159,3 +159,5 @@ A sentence with a footnote.[^1]
 | <kbd>Ctrl</kbd>+<kbd>P</kbd> | Print | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> | Export PDF |
 | <kbd>Ctrl</kbd>+<kbd>Tab</kbd> | Next tab | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> | Theme |
 | <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> | Text size | <kbd>F5</kbd> | Reload file and macros |
+| <kbd>Ctrl</kbd>+<kbd>E</kbd> | Editor on / off | <kbd>Ctrl</kbd>+<kbd>N</kbd> | New document |
+| <kbd>Ctrl</kbd>+<kbd>S</kbd> | Save | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Save as |

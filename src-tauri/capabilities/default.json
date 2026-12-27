@@ -6,13 +6,10 @@
   "permissions": [
     "core:default",
     "core:window:allow-set-title",
+    "core:window:allow-destroy",
     "core:webview:allow-print",
     "dialog:allow-open",
     "dialog:allow-save",
-    "opener:default",
-    {
-      "identifier": "opener:allow-open-path",
-      "allow": [{ "path": "**" }]
-    }
+    "opener:default"
   ]
 }
