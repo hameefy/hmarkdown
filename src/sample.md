@@ -127,7 +127,7 @@ end
 
 - [x] Render Markdown like GitHub
 - [x] Mathematics and diagrams
-- [ ] Editor (coming in the next version)
+- [x] Editor with live preview (<kbd>Ctrl</kbd>+<kbd>E</kbd>)
 
 > [!TIP]
 > Links to other `.md` files open in a new tab; web links open in your browser.
@@ -136,7 +136,7 @@ end
 > Remote images such as the one below are blocked until you press **Load remote images**,
 > so HMarkdown never goes online by itself.
 
-![A remote image](https://example.com/picture.png)
+![The HMarkdown icon, loaded from GitHub](https://raw.githubusercontent.com/hameefy/hmarkdown/main/src-tauri/icons/128x128.png)
 
 <details>
 <summary>Click to show a hidden section</summary>

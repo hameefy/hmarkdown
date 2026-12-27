@@ -216,7 +216,8 @@ function postProcess(tab: Tab): void {
       noteMissingImage(tab, img, src);
       img.removeAttribute("src");
     } else if (isRemoteUrl(src)) {
-      if (!tab.remoteAllowed) {
+      if (tab.remoteAllowed) watchRemoteImage(tab, img, src);
+      else {
         img.dataset.remoteSrc = src;
         img.removeAttribute("src");
         img.classList.add("hmd-img-blocked");
@@ -233,6 +234,7 @@ function postProcess(tab: Tab): void {
   }
   const banner = tab.wrap.querySelector<HTMLElement>(".hmd-remote-banner")!;
   banner.hidden = blocked === 0;
+  banner.querySelector("button")!.hidden = false;
   banner.querySelector(".hmd-remote-count")!.textContent =
     `${blocked} remote image${blocked === 1 ? " is" : "s are"} blocked to keep HMarkdown offline.`;
 
@@ -261,12 +263,29 @@ function noteMissingImage(tab: Tab, img: HTMLImageElement, src: string): void {
 
 function loadRemoteImages(tab: Tab): void {
   tab.remoteAllowed = true;
+  tab.wrap.querySelector<HTMLElement>(".hmd-remote-banner")!.hidden = true;
   for (const img of Array.from(tab.el.querySelectorAll<HTMLImageElement>("img[data-remote-src]"))) {
+    watchRemoteImage(tab, img, img.dataset.remoteSrc!);
     img.src = img.dataset.remoteSrc!;
     img.classList.remove("hmd-img-blocked");
     img.removeAttribute("title");
   }
-  tab.wrap.querySelector<HTMLElement>(".hmd-remote-banner")!.hidden = true;
+}
+
+/** A remote picture that was asked for and did not arrive is reported, not left blank. */
+function watchRemoteImage(tab: Tab, img: HTMLImageElement, src: string): void {
+  img.addEventListener("error", () => {
+    if (!img.isConnected) return; // the document was rendered again meanwhile
+    img.dataset.failed = "";
+    img.title = `Could not load: ${src}`;
+    const n = tab.el.querySelectorAll("img[data-failed]").length;
+    const banner = tab.wrap.querySelector<HTMLElement>(".hmd-remote-banner")!;
+    banner.querySelector(".hmd-remote-count")!.textContent =
+      `${n} remote image${n === 1 ? "" : "s"} could not be loaded. Check that the address starts ` +
+      "with https:// and leads to a picture, and that you are online.";
+    banner.querySelector("button")!.hidden = true;
+    banner.hidden = false;
+  }, { once: true });
 }
 
 // ---------------------------------------------------------------------------

@@ -16,6 +16,7 @@ HMarkdown is now an editor as well as a viewer. Files still open in preview only
 - Mathematics is coloured as mathematics in the source.
 - **Mathematics inside diagrams.** Write `$…$` or `$$…$$` in the labels of flowcharts, sequence
   and state diagrams and mind maps. Your math macros work there too.
+- A remote picture that cannot be loaded is now reported, and the sample document uses a real one.
 - **Page footer** in print and PDF now shows only the page number, not the file name.
 - **Safer links.** Clicking a link to a local file opens only documents, pictures, text, data, sound
   and video. Programs, scripts and all other types are never run; they are shown in their folder.
